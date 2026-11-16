@@ -24,7 +24,10 @@ export const createHandler = (
       let url = `${hostname}${path}`;
       if (req.params) {
         Object.keys(req.params).forEach((param) => {
-          url = url.replace(`:${param}`, req.params[param]);
+          const value = req.params[param];
+          if (typeof value === "string") {
+            url = url.replace(`:${param}`, value);
+          }
         });
       }
 

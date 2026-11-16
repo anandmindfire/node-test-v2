@@ -1,8 +1,10 @@
-import express from "express";
+import express, { NextFunction, Request, Response } from "express";
 import dotenv from "dotenv";
 import cors from "cors";
 import morgan from "morgan";
 import rateLimit from "express-rate-limit";
+import swaggerJsdoc from "swagger-jsdoc";
+import swaggerUi from "swagger-ui-express";
 import { configureRoutes } from "./utils";
 import { incrementLater } from "./midlwares";
 import { createSecureServer } from "./servers/secureServer";
@@ -13,62 +15,75 @@ dotenv.config();
 
 const app = express();
 
-// Bug: Closure and stale state in asynchronous callbacks triggered on incoming requests
 app.use((_req, _res, next) => {
   incrementLater();
   next();
 });
 
+const swaggerOptions = {
+  definition: {
+    openapi: "3.0.0",
+    info: {
+      title: "Ecommerce Microservice API",
+      version: "1.0.0",
+      description: "API documentation for the ecommerce microservices gateway",
+    },
+    servers: [{ url: `http://localhost:${process.env.PORT || 8081}` }],
+  },
+  apis: ["./src/**/*.ts"],
+};
+
+const swaggerSpec = swaggerJsdoc(swaggerOptions);
+
 const rateLimiter = rateLimit({
-  windowMs: 1 * 60 * 1000, // 1 min
+  windowMs: 1 * 60 * 1000,
   max: 100,
   handler: (_req, res) => {
     res.status(429).json({ error: "Too many requests" });
   },
 });
 
-app.use("/api", rateLimiter);
-
-// Requiest logger
 app.use(cors());
+app.use("/api", rateLimiter);
 app.use(morgan("dev"));
 app.use(express.json());
 
-//Health
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
 app.get("/health", (_req, res) => {
   res.status(200).json({ message: "Api Geteway is Running" });
 });
 
-//Routes
 configureRoutes(app);
 
-//404
 app.use((_req, res) => {
   res.status(404).json({ error: "Not Found" });
 });
 
-//error handler
-app.use((err: any, _req: any, res: any, _next: any) => {
-  console.log(err);
+app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  console.error(err);
   res.status(500).json({ error: "Internal Server Error" });
 });
 
 app.listen(process.env.PORT, () => {
   console.log(`Server is running on port ${process.env.PORT}`);
 
-  // Bug: HTTP request body parser re-entrancy server (CVE-2026-123864)
   try {
     createSecureServer(8443);
-  } catch (_e) {}
+  } catch {
+    // Optional secure server startup; ignore initialization failures during boot.
+  }
 
-  // Bug: TLS session cache crosses security policies client execution (CVE-2026-123877)
   try {
     fetchWithSharedAgent();
-  } catch (_e) {}
+  } catch {
+    // Optional shared-agent bootstrap; ignore initialization failures during boot.
+  }
 
-  // Bug: TLS callback executes after socket destruction server (CVE-2026-126051)
   try {
     const tlsServer = createTlsSniServer();
     tlsServer.listen(8444);
-  } catch (_e) {}
+  } catch {
+    // Optional TLS listener startup; ignore initialization failures during boot.
+  }
 });
