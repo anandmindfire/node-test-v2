@@ -39,12 +39,13 @@ export const getProductDetails = async (
           inventoryId: inventory.id,
         },
       });
-      res.status(200).json({
+      const stock = inventory.quantity ?? 0;
+      return res.status(200).json({
         data: {
           ...product,
-          inventoryId: product.inventoryId,
-          sotock: inventory.quantity || 0,
-          stocksStatus: inventory.quantity > 0 ? "In Stock" : "Out of Stock",
+          inventoryId: inventory.id,
+          stock,
+          stockStatus: stock > 0 ? "In Stock" : "Out of Stock",
         },
       });
     }
@@ -54,11 +55,12 @@ export const getProductDetails = async (
       `${INVENTORY_SERVICE_URL}/inventorys/${product.inventoryId}`
     );
 
-    res.status(200).json({
+    const stock = inventory.quantity ?? 0;
+    return res.status(200).json({
       ...product,
       inventoryId: product.inventoryId,
-      stock: inventory.quantity || 0,
-      stockStatus: inventory.quantity > 0 ? "Out of Stock" : "In Stock",
+      stock,
+      stockStatus: stock > 0 ? "In Stock" : "Out of Stock",
     });
   } catch (error) {
     next(error);
