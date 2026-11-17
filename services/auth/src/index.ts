@@ -4,7 +4,7 @@ import morgan from "morgan";
 import dotenv from "dotenv";
 import {
   userLogin,
-  userRegistion,
+  userRegistration,
   userVerify,
   verifyEmail,
 } from "./controller";
@@ -22,7 +22,7 @@ app.get("/health", (_req, res) => {
 });
 
 //routes
-app.post("/auth/register", userRegistion);
+app.post("/auth/register", userRegistration);
 app.post("/auth/login", userLogin);
 app.post("/auth/verify-token", userVerify);
 app.post("/auth/verify-email", verifyEmail);

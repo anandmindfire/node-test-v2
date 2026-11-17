@@ -16,7 +16,7 @@ Send an email and log it in the database. Uses SMTP (MailHog in development).
 | `recipient` | string | Yes | Valid email |
 | `subject` | string | Yes | Any string |
 | `body` | string | Yes | Any string |
-| `source` | string | Yes | Any string (identifies the caller, e.g. `"checkout"`, `"User Registion"`) |
+| `source` | string | Yes | Any string (identifies the caller, e.g. `"checkout"`, `"User Registration"`) |
 | `sender` | string | No | Valid email (defaults to `DEFAULT_EMAIL` env var) |
 
 ### Example Request

@@ -27,7 +27,7 @@ const verifyEmail = async (req: Request, res: Response, next: NextFunction) => {
       return;
     }
 
-    const verificationCode = await prisma.veryficationCode.findFirst({
+    const verificationCode = await prisma.verificationCode.findFirst({
       where: {
         userId: user.id,
         code: parseBody.data.code,
@@ -54,19 +54,19 @@ const verifyEmail = async (req: Request, res: Response, next: NextFunction) => {
         id: user.id,
       },
       data: {
-        veryfied: true,
+        verified: true,
         status: "ACTIVE",
       },
     });
 
     ///Update verification code
-    await prisma.veryficationCode.update({
+    await prisma.verificationCode.update({
       where: {
         id: verificationCode.id,
       },
       data: {
         status: "USED",
-        veryfiedAt: new Date(),
+        verifiedAt: new Date(),
       },
     });
 

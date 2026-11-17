@@ -38,7 +38,7 @@ Register a new user account. Creates user in auth DB, creates user profile via U
     "name": "John Doe",
     "email": "john@example.com",
     "role": "ADMIN",
-    "veryfied": false,
+    "verified": false,
     "status": "PENDING",
     "createdAt": "2025-04-01T00:00:00.000Z"
   }
@@ -166,5 +166,5 @@ Verify a user's email address using the verification code sent during registrati
 ```
 
 ### Notes
-- Sets user status to `ACTIVE` and `veryfied` to `true`.
+- Sets user status to `ACTIVE` and `verified` to `true`.
 - Sends a confirmation email after successful verification.

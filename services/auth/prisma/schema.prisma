@@ -32,17 +32,17 @@ model User {
   email String @unique
   password String 
   role Role @default(ADMIN)
-  veryfied Boolean @default(false)
+  verified Boolean @default(false)
   status AccountStatus @default(PENDING)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   history History[]
-  veryficationCodes VeryficationCode[]
+  verificationCodes VerificationCode[]
 }
 
-enum LoginAttemt {
+enum LoginAttempt {
   SUCCESS
-  FAILD
+  FAILED
 }
 
 model History {
@@ -51,36 +51,36 @@ model History {
   user User @relation(fields: [userId],references: [id],onDelete: Cascade)
   ipAddress String?
   userAgent String?
-  attempt LoginAttemt @default(SUCCESS)
+  attempt LoginAttempt @default(SUCCESS)
   loginAt DateTime @default(now())
 }
 
 
-enum veryficationStatus {
+enum VerificationStatus {
   PENDING
   USED 
   EXPIRED
 }
 
-enum veryficationCodeType {
-  AccOUNT_ACTIVATION
+enum VerificationCodeType {
+  ACCOUNT_ACTIVATION
   PASSWORD_RESET
   EMAIL_CHANGED
-  TWO_FACT_ENABLE
-  TWO_FACT_DISABLE
+  TWO_FACTOR_ENABLE
+  TWO_FACTOR_DISABLE
 
 }
 
-model VeryficationCode {
+model VerificationCode {
 
 id String @id @default(cuid())
 userId String
 user User @relation(fields: [userId],references: [id], onDelete: Cascade)
-status veryficationStatus @default(PENDING)
+status VerificationStatus @default(PENDING)
 code String
-type veryficationCodeType @default(AccOUNT_ACTIVATION)
-isseAt DateTime @default(now())
+type VerificationCodeType @default(ACCOUNT_ACTIVATION)
+issuedAt DateTime @default(now())
 expiredAt DateTime
-veryfiedAt DateTime?
+verifiedAt DateTime?
 
 }

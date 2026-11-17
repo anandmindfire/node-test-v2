@@ -5,13 +5,13 @@ import jwt from "jsonwebtoken";
 import prisma from "@/prisma";
 
 import { userLoginSchema } from "../schemas";
-import { LoginAttemt } from "../generated/prisma";
+import { LoginAttempt } from "@prisma/client";
 
 type LoginHistory = {
   ipAddress: string | undefined;
   userAgent: string | undefined;
   userId: string;
-  attempt: LoginAttemt;
+  attempt: LoginAttempt;
 };
 
 const createLoginHistorey = async (info: LoginHistory) => {
@@ -56,7 +56,7 @@ const userLogin = async (
         ipAddress,
         userAgent,
         userId: "GUEST",
-        attempt: "FAILD",
+        attempt: "FAILED",
       });
       return;
     }
@@ -72,19 +72,19 @@ const userLogin = async (
         ipAddress,
         userAgent,
         userId: user.id,
-        attempt: "FAILD",
+        attempt: "FAILED",
       });
       return;
     }
 
-    if (!user.veryfied) {
+    if (!user.verified) {
       res.status(400).json({ error: "User not verified" });
 
       await createLoginHistorey({
         ipAddress,
         userAgent,
         userId: user.id,
-        attempt: "FAILD",
+        attempt: "FAILED",
       });
       return;
     }
@@ -96,7 +96,7 @@ const userLogin = async (
         ipAddress,
         userAgent,
         userId: user.id,
-        attempt: "FAILD",
+        attempt: "FAILED",
       });
     }
 

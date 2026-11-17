@@ -42,6 +42,6 @@ const auth = async (req: Request, res: Response, next: NextFunction) => {
   }
 };
 
-const mildlewares = { auth };
+const middlewares = { auth };
 
-export default mildlewares;
+export default middlewares;
