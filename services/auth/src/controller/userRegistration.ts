@@ -3,7 +3,11 @@ import prisma from "@/prisma";
 import { userCreateSchema } from "../schemas";
 import becrypt from "bcryptjs";
 import axios from "axios";
-import { EMAIL_SERVICE_URL, USER_SERVICE_URL } from "@/config";
+import {
+  EMAIL_SERVICE_URL,
+  USER_SERVICE_URL,
+  VERIFICATION_CODE_TTL_MS,
+} from "@/config";
 
 const generateVerificationCode = () => {
   const timeStamp = Date.now().toString();
@@ -75,7 +79,7 @@ const userRegistration = async (
       data: {
         userId: user.id,
         code: verificationCode,
-        expiredAt: new Date(Date.now() + 1000 * 24),
+        expiredAt: new Date(Date.now() + VERIFICATION_CODE_TTL_MS),
       },
     });
 
