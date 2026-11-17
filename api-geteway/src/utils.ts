@@ -1,7 +1,7 @@
 import axios from "axios";
 import { Express, Request, Response } from "express";
 import config from "./config.json";
-import mildlewares from "./midlwares";
+import middlewares from "./middlewares";
 import * as serviceUrls from "./config";
 
 const SERVICE_URL_MAP: Record<string, string> = {
@@ -59,7 +59,7 @@ export const createHandler = (
 };
 
 const getMiddlewares = (names: string[]) => {
-  return names.map((name) => mildlewares[name]);
+  return names.map((name) => middlewares[name]);
 };
 
 export const configureRoutes = (app: Express) => {

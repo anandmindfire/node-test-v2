@@ -14,7 +14,7 @@ const generateVerificationCode = () => {
   return code;
 };
 
-const userRegistion = async (
+const userRegistration = async (
   req: Request,
   res: Response,
   next: NextFunction
@@ -53,7 +53,7 @@ const userRegistion = async (
         name: true,
         email: true,
         role: true,
-        veryfied: true,
+        verified: true,
         status: true,
         createdAt: true,
       },
@@ -71,7 +71,7 @@ const userRegistion = async (
 
     const verificationCode = generateVerificationCode();
 
-    await prisma.veryficationCode.create({
+    await prisma.verificationCode.create({
       data: {
         userId: user.id,
         code: verificationCode,
@@ -84,7 +84,7 @@ const userRegistion = async (
       recipient: user.email,
       subject: "Email Verification",
       body: `Your verification code is ${verificationCode}`,
-      source: "User Registion",
+      source: "User Registration",
     });
 
     res
@@ -98,4 +98,4 @@ const userRegistion = async (
   }
 };
 
-export default userRegistion;
+export default userRegistration;

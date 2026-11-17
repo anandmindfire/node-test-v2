@@ -39,7 +39,7 @@ ecommerce-microservice/
 │       ├── config.ts           # Service URL env vars
 │       ├── config.json         # Route definitions
 │       ├── utils.ts            # Dynamic route registration
-│       └── midlwares.ts        # Auth middleware (JWT verify)
+│       └── middlewares.ts      # Auth middleware (JWT verify)
 ├── services/
 │   ├── auth/                   # Prisma + JWT + bcrypt
 │   ├── user/                   # Prisma
