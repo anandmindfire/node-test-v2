@@ -23,9 +23,18 @@ const userVerify = async (
       process.env.JWT_SCRECT_KEY
     );
 
+    if (
+      typeof decodedToken !== "object" ||
+      decodedToken === null ||
+      typeof decodedToken.id !== "string"
+    ) {
+      res.status(401).json({ message: "Unauthorized" });
+      return;
+    }
+
     const user = await prisma.user.findUnique({
       where: {
-        id: decodedToken.email,
+        id: decodedToken.id,
       },
       select: {
         id: true,
