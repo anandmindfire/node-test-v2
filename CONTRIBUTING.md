@@ -26,11 +26,16 @@ Thank you for your interest in contributing! This guide will help you get starte
    ```bash
    pnpm infra:up
    ```
-6. **Run database migrations:**
+   PostgreSQL creates the six service databases on its first start. If you already have a populated `postgres` volume, create any missing service databases manually; the init script does not rerun for an existing volume.
+6. **Generate isolated Prisma clients:**
+   ```bash
+   pnpm db:generate
+   ```
+7. **Run database migrations:**
    ```bash
    pnpm migrate:dev
    ```
-7. **Run the dev servers:**
+8. **Run the dev servers:**
    ```bash
    pnpm dev
    ```

@@ -19,6 +19,7 @@
     "prod:up": "docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d",
     "prod:down": "docker compose -f docker-compose.yml -f docker-compose.prod.yml down",
     "migrate:dev": "pnpm -r migrate:dev",
+    "db:generate": "pnpm -r --if-present prisma:generate",
     "docker:build": "docker compose -f docker-compose.yml -f docker-compose.prod.yml build",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
