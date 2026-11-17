@@ -1,6 +1,5 @@
 import { Request, Response, NextFunction } from "express";
 import redis from "@/redis";
-import { CART_TTL } from "@/config";
 
 const getMyCart = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -14,7 +13,6 @@ const getMyCart = async (req: Request, res: Response, next: NextFunction) => {
     const session = await redis.exists(`sessions:${cartSessionId}`);
     if (!session) {
       console.log("Cart session id not found");
-      await redis.del(`sessions:${cartSessionId}`);
       res.status(400).json({ data: [] });
       return;
     }
@@ -26,15 +24,15 @@ const getMyCart = async (req: Request, res: Response, next: NextFunction) => {
       return;
     }
 
-    const carts = Object.keys(items).map((key) => {
-      const { inventoryId, quantity } = JSON.parse(items[key]) as {
+    const carts = Object.entries(items).map(([productId, value]) => {
+      const { inventoryId, quantity } = JSON.parse(value) as {
         inventoryId: string;
         quantity: number;
       };
       return {
-        inventoryId: key,
+        productId,
+        inventoryId,
         quantity,
-        productId: inventoryId,
       };
     });
 
