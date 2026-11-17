@@ -20,6 +20,11 @@ const verifyEmail = async (req: Request, res: Response, next: NextFunction) => {
       where: {
         email: parseBody.data.email,
       },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+      },
     });
 
     if (!user) {
@@ -32,6 +37,11 @@ const verifyEmail = async (req: Request, res: Response, next: NextFunction) => {
         userId: user.id,
         code: parseBody.data.code,
       },
+      select: {
+        id: true,
+        status: true,
+        expiredAt: true,
+      },
     });
 
     if (!verificationCode) {
@@ -39,8 +49,9 @@ const verifyEmail = async (req: Request, res: Response, next: NextFunction) => {
       return;
     }
 
-    if (verificationCode.expiredAt > new Date()) {
-      res.status(400).json({ message: " Verification Code Expired" });
+    const now = new Date();
+    if (verificationCode.expiredAt <= now) {
+      res.status(400).json({ message: "Verification Code Expired" });
       return;
     }
 

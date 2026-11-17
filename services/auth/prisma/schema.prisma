@@ -83,4 +83,6 @@ issuedAt DateTime @default(now())
 expiredAt DateTime
 verifiedAt DateTime?
 
+@@index([userId, code])
+
 }
