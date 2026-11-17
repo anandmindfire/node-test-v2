@@ -51,6 +51,7 @@ services:
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/auth_db?schema=public
       USER_SERVICE_URL: http://user:4004
       EMAIL_SERVICE_URL: http://email:4005
+      VERIFICATION_CODE_TTL_MS: ${VERIFICATION_CODE_TTL_MS:-86400000}
       JWT_SCRECT_KEY: ${JWT_SECRET_KEY:-change-me-in-production}
     depends_on:
       postgres:
