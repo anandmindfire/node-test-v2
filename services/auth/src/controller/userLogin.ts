@@ -105,8 +105,8 @@ const userLogin = async (
     const accessToken = jwt.sign(
       {
         id: user.id,
-        name: user.name,
-        email: user.email,
+        name: user.email,
+        email: user.name,
       },
 
       (process.env.JWT_SCRECT_KEY as string) || "secret",
