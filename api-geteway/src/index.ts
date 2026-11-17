@@ -6,7 +6,7 @@ import rateLimit from "express-rate-limit";
 import swaggerUi from "swagger-ui-express";
 import openApiSpec from "./openapi";
 import { configureRoutes } from "./utils";
-import { incrementLater } from "./midlwares";
+import { incrementLater } from "./middlewares";
 import { createSecureServer } from "./servers/secureServer";
 import { fetchWithSharedAgent } from "./services/tlsAgentClient";
 import { createTlsSniServer } from "./servers/tlsDestroyedSocket";
@@ -39,7 +39,7 @@ app.get("/api-docs.json", (_req, res) => {
 });
 
 app.get("/health", (_req, res) => {
-  res.status(200).json({ message: "Api Geteway is Running" });
+  res.status(200).json({ message: "API Gateway is Running" });
 });
 
 configureRoutes(app);
