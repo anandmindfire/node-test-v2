@@ -29,16 +29,6 @@ const updateInventory = async (
       return;
     }
 
-    //Last History
-    const lastHistory = await prisma.history.findFirst({
-      where: {
-        inventoryId: id,
-      },
-      orderBy: {
-        createdAt: "desc",
-      },
-    });
-
     let newQuantity = inventory.quantity;
 
     if (parseBody.data.actionType === "IN") {
@@ -60,7 +50,7 @@ const updateInventory = async (
           create: {
             actionType: parseBody.data.actionType,
             quantityChange: parseBody.data.quantity,
-            lastQuantity: lastHistory?.newQuantity || 0,
+            lastQuantity: inventory.quantity,
             newQuantity,
           },
         },
