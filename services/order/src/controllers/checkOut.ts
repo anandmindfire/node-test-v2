@@ -90,7 +90,7 @@ const checkOut = async (req: Request, res: Response, next: NextFunction) => {
     axios.post(`${EMAIL_SERVICE_URL}/email/send`, {
       recipient: parseBody.data.userEmail,
       subject: "Order Confirmation",
-      body: `Your order has been placed successfully. Order ID: ${order.userId}, Your Order Total: ${subTotal}`,
+      body: `Your order has been placed successfully. Order ID: ${order.id}, Your Order Total: ${subTotal}`,
       source: "checkout",
     });
     console.log("Email sent successfully");
