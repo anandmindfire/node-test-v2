@@ -160,6 +160,7 @@ In production mode:
 | `pnpm prod:up` | Build & start all services + infrastructure in Docker |
 | `pnpm prod:down` | Stop all Docker containers |
 | `pnpm migrate:dev` | Run Prisma migrations for all services |
+| `pnpm db:generate` | Generate an isolated Prisma Client for each database service |
 | `pnpm docker:build` | Build all Docker images without starting |
 
 ---

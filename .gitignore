@@ -2,4 +2,5 @@ node_modules
 .env
 yarn.lock
 dist
+services/*/src/generated/
 bug.md

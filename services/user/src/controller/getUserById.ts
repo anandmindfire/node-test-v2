@@ -1,5 +1,5 @@
 import prisma from "@/prisma";
-import { User } from "@prisma/client";
+import { User } from "../generated/prisma";
 import { Request, Response, NextFunction } from "express";
 import { loadUser } from "../services/userProfile";
 import { parseAndFormatExternalUser } from "../services/externalUser";
