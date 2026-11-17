@@ -48,6 +48,14 @@ const userLogin = async (
       where: {
         email: parseBody.data.email,
       },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        password: true,
+        verified: true,
+        status: true,
+      },
     });
 
     if (!user) {
@@ -62,8 +70,8 @@ const userLogin = async (
     }
 
     const isPasswordValid = await becrypt.compare(
-      user.password,
-      parseBody.data.password
+      parseBody.data.password,
+      user.password
     );
 
     if (!isPasswordValid) {
@@ -98,6 +106,7 @@ const userLogin = async (
         userId: user.id,
         attempt: "FAILED",
       });
+      return;
     }
 
     //Generate JWT token
