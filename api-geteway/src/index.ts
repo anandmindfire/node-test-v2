@@ -3,8 +3,8 @@ import dotenv from "dotenv";
 import cors from "cors";
 import morgan from "morgan";
 import rateLimit from "express-rate-limit";
-import swaggerJsdoc from "swagger-jsdoc";
 import swaggerUi from "swagger-ui-express";
+import openApiSpec from "./openapi";
 import { configureRoutes } from "./utils";
 import { incrementLater } from "./midlwares";
 import { createSecureServer } from "./servers/secureServer";
@@ -20,21 +20,6 @@ app.use((_req, _res, next) => {
   next();
 });
 
-const swaggerOptions = {
-  definition: {
-    openapi: "3.0.0",
-    info: {
-      title: "Ecommerce Microservice API",
-      version: "1.0.0",
-      description: "API documentation for the ecommerce microservices gateway",
-    },
-    servers: [{ url: `http://localhost:${process.env.PORT || 8081}` }],
-  },
-  apis: ["./src/**/*.ts"],
-};
-
-const swaggerSpec = swaggerJsdoc(swaggerOptions);
-
 const rateLimiter = rateLimit({
   windowMs: 1 * 60 * 1000,
   max: 100,
@@ -48,7 +33,10 @@ app.use("/api", rateLimiter);
 app.use(morgan("dev"));
 app.use(express.json());
 
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
+app.get("/api-docs.json", (_req, res) => {
+  res.json(openApiSpec);
+});
 
 app.get("/health", (_req, res) => {
   res.status(200).json({ message: "Api Geteway is Running" });
