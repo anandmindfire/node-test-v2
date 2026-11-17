@@ -86,7 +86,6 @@ const userLogin = async (
         userId: user.id,
         attempt: "FAILD",
       });
-      return;
     }
 
     //check user is active
