@@ -1,3 +1,4 @@
+
 import { INVENTORY_SERVICE_URL } from "@/config";
 import prisma from "@/prisma";
 import axios from "axios";
@@ -16,13 +17,19 @@ export const getProductDetails = async (
         id,
       },
     });
+
     if (!product) {
-      res.status(404).json({ message: "Product not found" });
-      return;
+      return res.status(404).json({
+        message: "Product not found",
+      });
     }
 
-    if (product.inventoryId === null) {
-      const { data: inventory } = await axios.post(
+    let inventoryId = product.inventoryId;
+    let inventory;
+
+    // Create inventory if it does not exist
+    if (!inventoryId) {
+      const response = await axios.post(
         `${INVENTORY_SERVICE_URL}/inventorys`,
         {
           productId: product.id,
@@ -30,37 +37,36 @@ export const getProductDetails = async (
         }
       );
 
-      // Update product
+      inventory = response.data;
+      inventoryId = inventory.id;
+
+      // Update product with the newly created inventory ID
       await prisma.product.update({
         where: {
           id: product.id,
         },
         data: {
-          inventoryId: inventory.id,
+          inventoryId,
         },
       });
-      const stock = inventory.quantity ?? 0;
-      return res.status(200).json({
-        data: {
-          ...product,
-          inventoryId: inventory.id,
-          stock,
-          stockStatus: stock > 0 ? "In Stock" : "Out of Stock",
-        },
-      });
+    } else {
+      // Fetch existing inventory
+      const response = await axios.get(
+        `${INVENTORY_SERVICE_URL}/inventorys/${inventoryId}`
+      );
+
+      inventory = response.data;
     }
 
-    // Get Inventory
-    const { data: inventory } = await axios.get(
-      `${INVENTORY_SERVICE_URL}/inventorys/${product.inventoryId}`
-    );
-
     const stock = inventory.quantity ?? 0;
+
     return res.status(200).json({
-      ...product,
-      inventoryId: product.inventoryId,
-      stock,
-      stockStatus: stock > 0 ? "In Stock" : "Out of Stock",
+      data: {
+        ...product,
+        inventoryId,
+        stock,
+        stockStatus: stock > 0 ? "In Stock" : "Out of Stock",
+      },
     });
   } catch (error) {
     next(error);
