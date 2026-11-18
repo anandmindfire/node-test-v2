@@ -1,6 +1,7 @@
 import { INVENTORY_SERVICE_URL } from "@/config";
 import redis from "@/redis";
 import axios from "axios";
+import { StoredCartItemSchema } from "@/schemas";
 
 const ClearCart = async (sessionId: string) => {
   try {
@@ -11,10 +12,19 @@ const ClearCart = async (sessionId: string) => {
     }
 
     const items = Object.keys(data).map((key) => {
-      const { inventoryId, quantity } = JSON.parse(data[key]) as {
-        inventoryId: string;
-        quantity: number;
-      };
+      let payload: unknown;
+      try {
+        payload = JSON.parse(data[key]);
+      } catch {
+        throw new Error(`Stored cart item for product ${key} is invalid JSON`);
+      }
+
+      const parsedItem = StoredCartItemSchema.safeParse(payload);
+      if (!parsedItem.success) {
+        throw new Error(`Stored cart item for product ${key} has an invalid shape`);
+      }
+
+      const { inventoryId, quantity } = parsedItem.data;
       return {
         inventoryId,
         quantity,
