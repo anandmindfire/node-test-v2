@@ -4,7 +4,6 @@ import morgan from "morgan";
 import dotenv from "dotenv";
 import checkOut from "./controllers/checkOut";
 import { getOrderById, getOrders } from "./controllers";
-import { createHttp2SessionServer } from "./servers/http2OrderSession";
 
 dotenv.config();
 
@@ -39,8 +38,4 @@ const SERVICE_NAME = process.env.SERVICE_NAME || "ORDER SERVICE";
 app.listen(port, () => {
   console.log(`${SERVICE_NAME} listening on port ${port}`);
 
-  // Bug: HTTP/2 header processing buffer overflow server (CVE-2026-123828)
-  try {
-    createHttp2SessionServer(4017);
-  } catch (_e) {}
 });
