@@ -3,7 +3,7 @@ import cors from "cors";
 import morgan from "morgan";
 import dotenv from "dotenv";
 import { createUser, getUserById } from "./controller";
-import { loadUser, getCurrentUser } from "./services/userProfile";
+import { loadUser } from "./services/userProfile";
 import { processUsers } from "./services/batchUsers";
 import { parseAndFormatExternalUser } from "./services/externalUser";
 
@@ -40,7 +40,7 @@ app.get("/users/batch-process", async (_req, res) => {
 app.get("/users/profile/:id", async (req, res) => {
   try {
     const loaded = await loadUser(req.params.id);
-    res.json({ user: loaded, currentUser: getCurrentUser() });
+    res.json({ user: loaded });
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
