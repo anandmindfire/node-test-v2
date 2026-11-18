@@ -55,7 +55,7 @@ const checkOut = async (req: Request, res: Response, next: NextFunction) => {
       })
     );
 
-    const subTotal = productDetails.reduce((acc, item) => acc + item.price, 0);
+    const subTotal = productDetails.reduce((acc, item) => acc + item.total, 0);
 
     const tax = 0;
     const grandTotal = subTotal + tax;
