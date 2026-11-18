@@ -15,7 +15,7 @@ const createProduct = async (
     if (!parseBody.success) {
       res.status(400).json({
         message: "Invalid request body",
-        errors: parseBody.error.errors,
+        errors: parseBody.error.issues,
       });
       return;
     }

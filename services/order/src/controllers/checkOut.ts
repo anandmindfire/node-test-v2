@@ -14,7 +14,7 @@ const checkOut = async (req: Request, res: Response, next: NextFunction) => {
     const parseBody = orderSchema.safeParse(req.body);
 
     if (!parseBody.success) {
-      res.status(400).json({ error: parseBody.error.errors });
+      res.status(400).json({ error: parseBody.error.issues });
       return;
     }
 
@@ -27,7 +27,7 @@ const checkOut = async (req: Request, res: Response, next: NextFunction) => {
 
     const cartItems = z.array(CartItemSchema).safeParse(cartData.data);
     if (!cartItems.success) {
-      res.status(400).json({ error: cartItems.error.errors });
+      res.status(400).json({ error: cartItems.error.issues });
       return;
     }
 
