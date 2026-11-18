@@ -1,10 +1,27 @@
 import { Request, Response, NextFunction } from "express";
-
 import prisma from "@/prisma";
+import { z } from "zod";
+
+const listOrdersQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  offset: z.coerce.number().int().min(0).default(0),
+});
 
 const getOrders = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const orders = await prisma.order.findMany({ where: { status: "COMPLETED" } });
+    const parsedQuery = listOrdersQuerySchema.safeParse(req.query);
+    if (!parsedQuery.success) {
+      res.status(400).json({ error: parsedQuery.error.issues });
+      return;
+    }
+
+    const { limit, offset } = parsedQuery.data;
+    const orders = await prisma.order.findMany({
+      skip: offset,
+      take: limit,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    });
+
     res.status(200).json(orders);
   } catch (error) {
     next(error);

@@ -57,7 +57,16 @@ Place an order from the current cart. Fetches cart items, resolves product detai
 
 ## GET `/orders`
 
-List all orders.
+List orders in newest-first order. The endpoint returns all statuses by default and paginates results.
+
+### Query Parameters
+
+| Parameter | Type | Default | Constraints |
+|-----------|------|---------|-------------|
+| `limit` | number | `20` | Integer from 1 to 100 |
+| `offset` | number | `0` | Non-negative integer |
+
+Example: `GET /orders?limit=20&offset=0`
 
 ### Responses
 
