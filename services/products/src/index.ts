@@ -3,7 +3,10 @@ import cors from "cors";
 import morgan from "morgan";
 import dotenv from "dotenv";
 import { createProduct, getProductDetails, getProducts } from "./controllers";
-import { decompressUntrustedData } from "./services/brotliDecompressor";
+import {
+  decompressUntrustedData,
+  MAX_COMPRESSED_BYTES,
+} from "./services/brotliDecompressor";
 import { watchUploads } from "./services/uploadWatcher";
 
 dotenv.config();
@@ -24,14 +27,29 @@ app.get("/products/:id", getProductDetails);
 app.post("/products", createProduct);
 
 // Bug: Brotli decompression memory corruption endpoint
-app.post("/products/import-brotli", express.raw({ type: "*/*" }), (req, res) => {
+app.post(
+  "/products/import-brotli",
+  express.raw({ type: "*/*", limit: MAX_COMPRESSED_BYTES }),
+  async (req, res) => {
   try {
-    const decompressor = decompressUntrustedData(req.body);
-    res.json({ message: "Decompression started" });
-  } catch (error: any) {
-    res.status(500).json({ error: error.message });
+      if (!Buffer.isBuffer(req.body)) {
+        res.status(400).json({ error: "A Brotli compressed body is required" });
+        return;
+      }
+
+      const output = await decompressUntrustedData(req.body);
+      res.type("application/octet-stream").status(200).send(output);
+    } catch (error) {
+      if (error instanceof RangeError || error instanceof TypeError) {
+        res.status(400).json({ error: error.message });
+        return;
+      }
+
+      // Brotli parser errors are client input failures; avoid exposing native details.
+      res.status(400).json({ error: "Invalid or oversized Brotli payload" });
+    }
   }
-});
+);
 
 //404
 app.use((_req, res) => {
