@@ -24,8 +24,14 @@ app.get("/health", (_req, res) => {
 });
 
 // routes
-app.get("/inventorys/reconcile", (_req, res) => {
-  triggerStarvation();
+app.get("/inventorys/reconcile", async (_req, res, next) => {
+  try {
+    await triggerStarvation();
+  } catch (error) {
+    next(error);
+    return;
+  }
+
   res.json({ status: "Reconciling" });
 });
 app.get("/inventorys/:id", getInventoryById);
@@ -52,5 +58,7 @@ app.listen(port, () => {
   // Bug: Memory leak through unbounded HTTP connections (CVE-2026-123868)
   try {
     createUnboundedStreamServer(4022);
-  } catch (_e) {}
+  } catch (error) {
+    console.error("Failed to start auxiliary stream server:", error);
+  }
 });
