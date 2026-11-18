@@ -14,10 +14,16 @@ export function incrementLater() {
 const auth = async (req: Request, res: Response, next: NextFunction) => {
   try {
     incrementLater();
-    const token = req.headers["authorization"]?.split(" ")[1];
-    if (!token) {
+    const authorization = req.headers.authorization;
+    const bearerMatch =
+      typeof authorization === "string"
+        ? /^Bearer\s+(\S+)$/i.exec(authorization)
+        : null;
+
+    if (!bearerMatch) {
       return res.status(401).json({ message: "Unauthorized" });
     }
+    const [, token] = bearerMatch;
 
     const { data } = await axios.post(
       `${AUTH_SERVICE_URL}/auth/verify-token`,
@@ -33,7 +39,10 @@ const auth = async (req: Request, res: Response, next: NextFunction) => {
 
     next();
   } catch (error) {
-    console.log("[AUTH MIDDLEWARE] Error: ", error);
+    const reason = axios.isAxiosError(error)
+      ? (error.response?.status ?? error.code ?? "verification failed")
+      : "unexpected verification error";
+    console.error("[AUTH MIDDLEWARE] Error:", reason);
     return res.status(401).json({ message: "Unauthorized" });
   }
 };
