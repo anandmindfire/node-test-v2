@@ -2,13 +2,10 @@ import { Request, Response, NextFunction } from "express";
 import prisma from "@/prisma";
 import { emailSchema } from "../schemas";
 import { default_sender, transporter } from "@/config";
-import exp from "constants";
 
 const sentEmail = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const parseBody = emailSchema.safeParse(req.body);
-
-    console.log("parseBody", parseBody.error?.errors);
 
     if (!parseBody.success) {
       res.status(400).json(parseBody.error);
@@ -17,8 +14,7 @@ const sentEmail = async (req: Request, res: Response, next: NextFunction) => {
 
     const { recipient, subject, body, sender, source } = parseBody.data;
 
-    console.log("rejected");
-    const from = sender || default_sender;
+    const from = sender ?? default_sender;
 
     const emailOptions = {
       from,
@@ -33,7 +29,7 @@ const sentEmail = async (req: Request, res: Response, next: NextFunction) => {
 
     if (rejected.length) {
       console.log("email rejected", rejected);
-      res.status(500).json({ message: "Failed to send email" });
+      return res.status(500).json({ message: "Failed to send email" });
     }
 
     await prisma.email.create({
