@@ -6,7 +6,6 @@ import rateLimit from "express-rate-limit";
 import swaggerUi from "swagger-ui-express";
 import openApiSpec from "./openapi";
 import { configureRoutes } from "./utils";
-import { incrementLater } from "./middlewares";
 import { createSecureServer } from "./servers/secureServer";
 import { fetchWithSharedAgent } from "./services/tlsAgentClient";
 import { createTlsSniServer } from "./servers/tlsDestroyedSocket";
@@ -14,11 +13,6 @@ import { createTlsSniServer } from "./servers/tlsDestroyedSocket";
 dotenv.config();
 
 const app = express();
-
-app.use((_req, _res, next) => {
-  incrementLater();
-  next();
-});
 
 const rateLimiter = rateLimit({
   windowMs: 1 * 60 * 1000,

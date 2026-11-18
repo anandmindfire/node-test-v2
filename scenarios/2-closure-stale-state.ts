@@ -3,11 +3,13 @@
 
 let count = 0;
 
-export function incrementLater() {
-  setTimeout(() => {
-    count++;
-    console.log(count);
-  }, 1000);
+export async function incrementLater(): Promise<number> {
+  await new Promise<void>((resolve) => setTimeout(resolve, 1000));
+
+  // Read and write the shared value together, after the async wait.
+  // Do not capture count before the wait and later write that stale value.
+  count += 1;
+  return count;
 }
 
 export function getCount() {
@@ -15,8 +17,12 @@ export function getCount() {
 }
 
 if (require.main === module) {
-  incrementLater();
-  incrementLater();
-  incrementLater();
+  void Promise.all([
+    incrementLater(),
+    incrementLater(),
+    incrementLater(),
+  ]).then((results) => {
+    console.log({ results, finalCount: getCount() });
+  });
 }
 
