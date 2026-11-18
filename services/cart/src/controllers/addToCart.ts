@@ -8,7 +8,7 @@ const addToCart = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const parseBody = CartItemSchema.safeParse(req.body);
     if (!parseBody.success) {
-      res.status(400).json({ errors: parseBody.error.errors });
+      res.status(400).json({ errors: parseBody.error.issues });
       return;
     }
 

@@ -1,4 +1,3 @@
-// Bug: Promise.all silently creates partial failure
 import axios from "axios";
 
 export async function fetchUser(id: string | number) {
@@ -7,11 +6,19 @@ export async function fetchUser(id: string | number) {
 }
 
 export async function processUsers(ids: (string | number)[] = [1, 2, 3]) {
-  const results = await Promise.all([
-    fetchUser(ids[0]),
-    fetchUser(ids[1]),
-    fetchUser(ids[2]),
-  ]);
-  return results;
+  const settled = await Promise.allSettled(ids.map((id) => fetchUser(id)));
+
+  return settled.map((result, index) =>
+    result.status === "fulfilled"
+      ? { id: ids[index], status: "fulfilled" as const, user: result.value }
+      : {
+          id: ids[index],
+          status: "rejected" as const,
+          error:
+            result.reason instanceof Error
+              ? result.reason.message
+              : "User lookup failed",
+        }
+  );
 }
 

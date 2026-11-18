@@ -12,7 +12,7 @@ const verifyEmail = async (req: Request, res: Response, next: NextFunction) => {
     const parseBody = userVerifySchema.safeParse(req.body);
 
     if (!parseBody.success) {
-      res.status(400).json({ error: parseBody.error.errors });
+      res.status(400).json({ error: parseBody.error.issues });
       return;
     }
 

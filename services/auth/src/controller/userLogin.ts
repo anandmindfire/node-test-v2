@@ -40,7 +40,7 @@ const userLogin = async (
     const parseBody = userLoginSchema.safeParse(req.body);
 
     if (!parseBody.success) {
-      res.status(400).json({ error: parseBody.error.errors });
+      res.status(400).json({ error: parseBody.error.issues });
       return;
     }
 
