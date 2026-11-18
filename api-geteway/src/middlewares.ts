@@ -22,11 +22,7 @@ const auth = async (req: Request, res: Response, next: NextFunction) => {
     const { data } = await axios.post(
       `${AUTH_SERVICE_URL}/auth/verify-token`,
       {
-        accessToken: token,
-        headers: {
-          ip: req.ip,
-          "user-agent": req.headers["user-agent"],
-        },
+        token,
       }
     );
 

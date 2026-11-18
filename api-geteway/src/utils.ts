@@ -34,7 +34,9 @@ export const createHandler = (
       const { data } = await axios({
         method,
         url,
-        data: method === "post" ? req.body : null,
+        data: ["post", "put", "patch"].includes(method.toLowerCase())
+          ? req.body
+          : undefined,
         params: {},
         headers: {
           "x-user-id": req.headers["x-user-email"] || "",
