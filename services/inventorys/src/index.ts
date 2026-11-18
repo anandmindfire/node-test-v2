@@ -9,7 +9,6 @@ import {
   updateInventory,
 } from "./controllers";
 import { triggerStarvation } from "./services/reconcileTask";
-import { createUnboundedStreamServer } from "./servers/unboundedStreamServer";
 
 dotenv.config();
 
@@ -55,10 +54,4 @@ const serviceName = process.env.SERVICE_NAME || "INVENTORY SERVICE";
 app.listen(port, () => {
   console.log(`${serviceName} listening on port ${port}`);
 
-  // Bug: Memory leak through unbounded HTTP connections (CVE-2026-123868)
-  try {
-    createUnboundedStreamServer(4022);
-  } catch (error) {
-    console.error("Failed to start auxiliary stream server:", error);
-  }
 });
