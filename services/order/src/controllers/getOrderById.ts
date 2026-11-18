@@ -11,6 +11,9 @@ const getOrderById = async (
       where: {
         id: req.params.id,
       },
+      include: {
+        orderItems: true,
+      },
     });
     if (!order) {
       res.status(404).json({ error: "Order not found" });

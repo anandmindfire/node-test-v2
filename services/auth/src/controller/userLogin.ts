@@ -5,7 +5,7 @@ import jwt from "jsonwebtoken";
 import prisma from "@/prisma";
 
 import { userLoginSchema } from "../schemas";
-import { LoginAttempt } from "@prisma/client";
+import { LoginAttempt } from "../generated/prisma";
 
 type LoginHistory = {
   ipAddress: string | undefined;
@@ -120,7 +120,7 @@ const userLogin = async (
 
       (process.env.JWT_SCRECT_KEY as string) || "secret",
       {
-        expiresIn: "2m",
+        expiresIn: "3600s",
       }
     );
 

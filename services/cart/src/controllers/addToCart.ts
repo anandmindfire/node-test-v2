@@ -15,7 +15,7 @@ const addToCart = async (req: Request, res: Response, next: NextFunction) => {
     let cartSesstionId = (req.headers["x-cart-session-id"] as string) || null;
 
     if (!cartSesstionId) {
-      cartSesstionId = req.cookies["x-cart-session-id"] || null;
+      cartSesstionId = req.cookies?.["x-cart-session-id"] || null;
     }
 
     if (cartSesstionId) {

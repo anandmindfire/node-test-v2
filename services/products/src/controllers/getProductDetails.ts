@@ -61,12 +61,10 @@ export const getProductDetails = async (
     const stock = inventory.quantity ?? 0;
 
     return res.status(200).json({
-      data: {
-        ...product,
-        inventoryId,
-        stock,
-        stockStatus: stock > 0 ? "In Stock" : "Out of Stock",
-      },
+      ...product,
+      inventoryId,
+      stock,
+      stockStatus: stock > 0 ? "In Stock" : "Out of Stock",
     });
   } catch (error) {
     next(error);
