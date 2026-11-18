@@ -8,9 +8,21 @@ const getUserById = async (req: Request, res: Response, next: NextFunction) => {
     const { id } = req.params;
     const field = req.query.field as string;
 
-    // Bug: Runtime type assertion failure triggered when externalData query is passed
     if (req.query.externalData) {
-      parseAndFormatExternalUser(req.query.externalData as string);
+      const externalData = req.query.externalData;
+      if (typeof externalData !== "string") {
+        res.status(400).json({ error: "externalData must be a single JSON string" });
+        return;
+      }
+
+      try {
+        parseAndFormatExternalUser(externalData);
+      } catch (error) {
+        res.status(400).json({
+          error: error instanceof Error ? error.message : "Invalid external user payload",
+        });
+        return;
+      }
     }
 
     let user: User | null;

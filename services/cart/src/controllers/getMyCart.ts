@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import redis from "@/redis";
+import { StoredCartItemSchema } from "@/schemas";
 
 const getMyCart = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -25,10 +26,19 @@ const getMyCart = async (req: Request, res: Response, next: NextFunction) => {
     }
 
     const carts = Object.entries(items).map(([productId, value]) => {
-      const { inventoryId, quantity } = JSON.parse(value) as {
-        inventoryId: string;
-        quantity: number;
-      };
+      let payload: unknown;
+      try {
+        payload = JSON.parse(value);
+      } catch {
+        throw new Error(`Stored cart item for product ${productId} is invalid JSON`);
+      }
+
+      const parsedItem = StoredCartItemSchema.safeParse(payload);
+      if (!parsedItem.success) {
+        throw new Error(`Stored cart item for product ${productId} has an invalid shape`);
+      }
+
+      const { inventoryId, quantity } = parsedItem.data;
       return {
         productId,
         inventoryId,
