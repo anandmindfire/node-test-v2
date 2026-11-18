@@ -3,7 +3,6 @@ import cors from "cors";
 import morgan from "morgan";
 import dotenv from "dotenv";
 import { createProduct, getProductDetails, getProducts } from "./controllers";
-import { createHttp2Server } from "./servers/http2ProductServer";
 import { decompressUntrustedData } from "./services/brotliDecompressor";
 import { watchUploads } from "./services/uploadWatcher";
 
@@ -50,13 +49,10 @@ const SERVICE_NAME = process.env.SERVICE_NAME || "PRODUCTS SERVICE";
 app.listen(port, () => {
   console.log(`${SERVICE_NAME} listening on port ${port}`);
 
-  // Bug: HTTP/2 stream lifecycle and use-after-free server (CVE-2026-123866)
-  try {
-    createHttp2Server(4011);
-  } catch (_e) {}
-
   // Bug: File watcher permission bypass (CVE-2026-123829)
   try {
     watchUploads("./uploads");
-  } catch (_e) {}
+  } catch (error) {
+    console.error("Failed to start upload watcher:", error);
+  }
 });
