@@ -22,7 +22,7 @@ const ClearCart = async (sessionId: string) => {
       };
     });
 
-    const requests = items.map(async (item) => {
+    const results = await Promise.allSettled(items.map(async (item) => {
       return axios.put(
         `${INVENTORY_SERVICE_URL}/inventorys/${item.inventoryId}`,
         {
@@ -30,9 +30,21 @@ const ClearCart = async (sessionId: string) => {
           actionType: "OUT",
         }
       );
-    });
+    }));
+    const failedUpdates = results.flatMap((result, index) =>
+      result.status === "rejected"
+        ? [{ inventoryId: items[index].inventoryId, reason: result.reason }]
+        : []
+    );
 
-    await Promise.all(requests);
+    if (failedUpdates.length > 0) {
+      console.error("Some inventory updates failed; cart data was preserved", {
+        sessionId,
+        failedInventoryIds: failedUpdates.map(({ inventoryId }) => inventoryId),
+      });
+      return;
+    }
+
     console.log("Inventory updated successfully");
 
     console.log("Cart cleared successfully");
