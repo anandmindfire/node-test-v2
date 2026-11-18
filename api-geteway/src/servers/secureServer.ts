@@ -1,17 +1,16 @@
-// Bug: HTTP request body parser re-entrancy (CVE-2026-123864)
-import https from "node:https";
+import https, { type ServerOptions } from "node:https";
+import type { Server } from "node:https";
 
-export function createSecureServer(port = 3000) {
-  const server = https.createServer((req, res) => {
-    res.flushHeaders();
-    req.on("data", () => {
-      // Process incoming body
-    });
-    req.on("end", () => {
-      res.end("Processed");
-    });
-  });
-  server.listen(port);
+/** Create an HTTPS server using Node's built-in request stream handling. */
+export function createSecureServer(
+  options: ServerOptions,
+  requestListener: Parameters<typeof https.createServer>[1]
+): Server {
+  if (!options.key || !options.cert) {
+    throw new Error("HTTPS server requires TLS key and certificate options");
+  }
+
+  const server = https.createServer(options, requestListener);
   return server;
 }
 

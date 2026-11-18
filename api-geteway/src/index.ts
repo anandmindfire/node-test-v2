@@ -6,7 +6,6 @@ import rateLimit from "express-rate-limit";
 import swaggerUi from "swagger-ui-express";
 import openApiSpec from "./openapi";
 import { configureRoutes } from "./utils";
-import { createSecureServer } from "./servers/secureServer";
 import { fetchWithSharedAgent } from "./services/tlsAgentClient";
 import { createTlsSniServer } from "./servers/tlsDestroyedSocket";
 
@@ -49,12 +48,6 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
 
 app.listen(process.env.PORT, () => {
   console.log(`Server is running on port ${process.env.PORT}`);
-
-  try {
-    createSecureServer(8443);
-  } catch {
-    // Optional secure server startup; ignore initialization failures during boot.
-  }
 
   try {
     fetchWithSharedAgent();
