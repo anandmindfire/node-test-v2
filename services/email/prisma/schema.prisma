@@ -23,4 +23,6 @@ model Email {
   body String
   source String
   sentAt DateTime @default(now())
+
+  @@index([sentAt, id])
 }

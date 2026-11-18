@@ -321,6 +321,22 @@ const openApiSpec = {
         summary: "List sent emails",
         operationId: "getEmails",
         security: authenticated,
+        parameters: [
+          {
+            in: "query",
+            name: "limit",
+            required: false,
+            schema: { type: "integer", minimum: 1, maximum: 100, default: 20 },
+            description: "Maximum number of emails to return.",
+          },
+          {
+            in: "query",
+            name: "offset",
+            required: false,
+            schema: { type: "integer", minimum: 0, default: 0 },
+            description: "Number of emails to skip.",
+          },
+        ],
         responses: {
           "200": jsonResponse("The email list was returned."),
           ...commonErrors,
