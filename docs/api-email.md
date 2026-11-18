@@ -51,7 +51,16 @@ Send an email and log it in the database. Uses SMTP (MailHog in development).
 
 ## GET `/emails`
 
-List all sent emails from the database.
+List sent emails newest first. Results are paginated.
+
+### Query Parameters
+
+| Parameter | Type | Default | Constraints |
+|-----------|------|---------|-------------|
+| `limit` | number | `20` | Integer from 1 to 100 |
+| `offset` | number | `0` | Non-negative integer |
+
+Example: `GET /emails?limit=20&offset=0`
 
 ### Responses
 

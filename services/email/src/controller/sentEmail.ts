@@ -34,8 +34,8 @@ const sentEmail = async (req: Request, res: Response, next: NextFunction) => {
 
     await prisma.email.create({
       data: {
-        sender: recipient,
-        recipient: from,
+        sender: from,
+        recipient,
         subject,
         body,
         source,
