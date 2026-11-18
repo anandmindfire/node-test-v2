@@ -26,11 +26,21 @@ app.get("/emails", getEmails);
 // Bug: DNS validation bypass using null bytes (CVE-2026-105482)
 app.post("/email/validate-domain", async (req, res) => {
   try {
-    const input = req.body?.domain || "attacker.example\0.trusted.example";
+    const input = req.body?.domain;
+    if (typeof input !== "string") {
+      res.status(400).json({ error: "domain must be provided as a string" });
+      return;
+    }
+
     const addresses = await validateAndResolve(input);
     res.json({ addresses });
-  } catch (error: any) {
-    res.status(500).json({ error: error.message });
+  } catch (error) {
+    if (error instanceof TypeError) {
+      res.status(400).json({ error: error.message });
+      return;
+    }
+
+    res.status(502).json({ error: "Domain resolution failed" });
   }
 });
 
