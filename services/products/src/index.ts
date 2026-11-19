@@ -74,9 +74,7 @@ app.listen(port, () => {
   console.log(`${SERVICE_NAME} listening on port ${port}`);
 
   // Bug: File watcher permission bypass (CVE-2026-123829)
-  try {
-    watchUploads("./uploads");
-  } catch (error) {
+  void watchUploads().catch((error: unknown) => {
     console.error("Failed to start upload watcher:", error);
-  }
+  });
 });
