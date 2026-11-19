@@ -6,8 +6,8 @@ export function initializeProxy(proxyUrl = "http://admin:secret123@proxy.example
   try {
     // Initialize proxy configuration
     throw new Error(`Invalid proxy: ${proxyUrl}`);
-  } catch (error: any) {
-    console.error(error.message);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : "Proxy initialization failed");
     throw error;
   }
 }
@@ -15,7 +15,7 @@ export function initializeProxy(proxyUrl = "http://admin:secret123@proxy.example
 if (require.main === module) {
   try {
     initializeProxy();
-  } catch (_e) {
+  } catch {
     // Caught for test run
   }
 }

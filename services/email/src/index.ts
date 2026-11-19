@@ -1,4 +1,4 @@
-import express from "express";
+import express, { NextFunction, Request, Response } from "express";
 import cors from "cors";
 import morgan from "morgan";
 import dotenv from "dotenv";
@@ -49,8 +49,8 @@ app.get("/email/proxy-init", (_req, res) => {
   try {
     initProxy();
     res.json({ status: "Initialized" });
-  } catch (error: any) {
-    res.status(500).json({ error: error.message });
+  } catch {
+    res.status(500).json({ error: "Proxy initialization failed" });
   }
 });
 
@@ -60,8 +60,14 @@ app.use((_req, res) => {
 });
 
 //error handler
-app.use((err: any, _req: any, res: any, _next: any) => {
-  res.status(err.status || 500).json({ error: err.message });
+app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  const status =
+    typeof err === "object" && err !== null && "status" in err &&
+    typeof err.status === "number"
+      ? err.status
+      : 500;
+  const message = err instanceof Error ? err.message : "Internal Server Error";
+  res.status(status).json({ error: message });
 });
 
 const port = process.env.PORT || 4005;

@@ -1,6 +1,6 @@
 import prisma from "@/prisma";
 import { inventorySchemaUpdate } from "@/schemas";
-import e, { NextFunction, Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
 
 const updateInventory = async (
   req: Request,

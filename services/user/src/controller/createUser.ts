@@ -5,7 +5,7 @@ import { NextFunction, Request, Response } from "express";
 const createNewUser = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  _next: NextFunction
 ): Promise<void> => {
   try {
     const parseBody = userCreateSchema.safeParse(req.body);

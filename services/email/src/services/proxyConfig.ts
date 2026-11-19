@@ -1,12 +1,19 @@
-// Bug: Sensitive information leaked through error messages (CVE-2026-123871)
 export function initProxy() {
-  const proxyUrl = "http://admin:secret123@proxy.example.com";
+  const proxyUrl = process.env.OUTBOUND_PROXY_URL;
+  if (!proxyUrl) {
+    throw new Error("Outbound proxy configuration is missing");
+  }
+
   try {
-    // Initialize proxy configuration
-    throw new Error(`Invalid proxy: ${proxyUrl}`);
-  } catch (error: any) {
-    console.error(error.message);
-    throw error;
+    const parsedUrl = new URL(proxyUrl);
+    if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+      throw new Error("Unsupported proxy protocol");
+    }
+
+    // Return only the parsed configuration; never include credentials in errors or logs.
+    return parsedUrl;
+  } catch {
+    throw new Error("Outbound proxy configuration is invalid");
   }
 }
 
