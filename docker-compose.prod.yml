@@ -26,6 +26,8 @@ services:
     environment:
       PORT: 8081
       NODE_ENV: production
+      API_RATE_LIMIT: ${API_RATE_LIMIT:-5000}
+      API_RATE_LIMIT_WINDOW_MS: ${API_RATE_LIMIT_WINDOW_MS:-60000}
       AUTH_SERVICE_URL: http://auth:4003
       PRODUCTS_SERVICE_URL: http://products:4001
       INVENTORY_SERVICE_URL: http://inventorys:4002

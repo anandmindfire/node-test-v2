@@ -165,21 +165,18 @@ In production mode:
 
 ## Load test (k6)
 
-Install [Grafana k6](https://grafana.com/docs/k6/latest/set-up/install-k6/) on a load generator separate from the API host, start the gateway and its dependencies, then run:
+Install [Grafana k6](https://grafana.com/docs/k6/latest/set-up/install-k6/) on a load generator separate from the API host and start the gateway. Copy `load-tests/.env.example` to `load-tests/.env`, adjust the values for the API under test, then run:
 
 ```bash
+set -a
+source load-tests/.env
+set +a
 pnpm load:k6
 ```
 
-The assignment benchmark is **3,000–5,000 requests per second, depending on the API**. The default test uses the 3,000 RPS baseline for 5 minutes against `GET http://localhost:8081/health`. Set `TARGET_RPS` within the benchmark range to exercise a particular API at its expected load:
+The assignment benchmark is **3,000–5,000 requests per second, depending on the API**. The sample env targets the 3,000 RPS baseline for 5 minutes against `GET http://localhost:8081/health`; adjust `TARGET_RPS` within the range and `ENDPOINT` to a read-only route appropriate for your test data. k6 requires fewer than `FAILURE_RATE` failed requests, p95/p99 latency below their configured millisecond limits, more than `SUCCESS_RATE` successful checks, and no dropped iterations. A passing run only demonstrates that the selected endpoint met these thresholds in that environment.
 
-```bash
-BASE_URL=http://localhost:8081 ENDPOINT=/health TARGET_RPS=5000 DURATION=5m pnpm load:k6
-```
-
-The k6 thresholds require fewer than 1% failed requests, p95 latency under 500 ms, p99 under 1 s, over 99% successful checks, and no dropped iterations. A passing run indicates the selected endpoint met those thresholds in that environment; it does not predict throughput for database-backed routes. Set `ENDPOINT` to a read-only route appropriate for your test data to benchmark a specific API.
-
-The gateway's `/api` rate limiter defaults to 5,000 requests per minute per client IP, which is below the benchmark range. For a controlled load test of `/api` routes, raise `API_RATE_LIMIT` above the total expected requests during the rate-limit window (for example, `API_RATE_LIMIT=15000000` for five minutes at 5,000 RPS). This limit is in-memory and per gateway instance; use a shared store or suitable production rate-limiting strategy when running multiple instances. `/health` is outside the limiter.
+The gateway's `/api` rate limiter defaults to 5,000 requests per minute per client IP, which is below the benchmark range. Set `API_RATE_LIMIT` and `API_RATE_LIMIT_WINDOW_MS` in `api-geteway/.env` above the expected requests during the rate-limit window before testing `/api` routes. For example, use `API_RATE_LIMIT=1500000` and `API_RATE_LIMIT_WINDOW_MS=300000` for five minutes at 5,000 RPS. The production Compose file reads these settings from the root `.env`. The limiter is in-memory and per gateway instance; use a shared store or suitable production rate-limiting strategy when running multiple instances. `/health` is outside the limiter.
 
 ---
 

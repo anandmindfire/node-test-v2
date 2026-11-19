@@ -12,9 +12,12 @@ dotenv.config();
 const app = express();
 
 const apiRateLimit = Number(process.env.API_RATE_LIMIT || 5000);
+const apiRateLimitWindowMs = Number(
+  process.env.API_RATE_LIMIT_WINDOW_MS || 60_000
+);
 
 const rateLimiter = rateLimit({
-  windowMs: 1 * 60 * 1000,
+  windowMs: apiRateLimitWindowMs,
   max: apiRateLimit,
   handler: (_req, res) => {
     res.status(429).json({ error: "Too many requests" });
