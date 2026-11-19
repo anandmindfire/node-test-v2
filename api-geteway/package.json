@@ -4,7 +4,7 @@
   "main": "index.js",
   "license": "MIT",
   "scripts": {
-    "dev": "ts-node-dev -r tsconfig-paths/register ./src/index.ts",
+    "dev": "ts-node-dev --prefer-ts-exts -r tsconfig-paths/register ./src/index.ts",
     "build": "tsc && tsc-alias",
     "start": "node dist/src/index.js"
   },

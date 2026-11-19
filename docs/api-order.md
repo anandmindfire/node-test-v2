@@ -37,7 +37,35 @@ Place an order from the current cart. Fetches cart items, resolves product detai
 
 **201 Created**
 ```json
-"Order placed successfully"
+{
+  "message": "Order placed successfully",
+  "order": {
+    "id": "order-id",
+    "userId": "user-id",
+    "userName": "Manish",
+    "userEmail": "manish@example.com",
+    "userPhone": "8889998989",
+    "userAddress": "India",
+    "subtotal": 30,
+    "tax": 0,
+    "grandTotal": 30,
+    "status": "PENDING",
+    "createdAt": "2026-11-19T12:00:00.000Z",
+    "updatedAt": "2026-11-19T12:00:00.000Z",
+    "orderItems": [
+      {
+        "id": "order-item-id",
+        "orderId": "order-id",
+        "productId": "product-id",
+        "productName": "Product name",
+        "sku": "SKU-001",
+        "price": 10,
+        "quantity": 3,
+        "total": 30
+      }
+    ]
+  }
+}
 ```
 
 **400 Bad Request** — Validation error or empty cart

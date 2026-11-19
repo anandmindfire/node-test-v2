@@ -26,6 +26,7 @@ services:
       - ecommerce-network
 
   pgadmin:
+    profiles: [dev]
     image: dpage/pgadmin4
     container_name: pgadmin
     restart: on-failure
@@ -39,6 +40,7 @@ services:
       - ecommerce-network
 
   mailhog:
+    profiles: [dev]
     image: mailhog/mailhog
     container_name: mailhog
     ports:
@@ -63,6 +65,7 @@ services:
       - ecommerce-network
 
   rabbitmq:
+    profiles: [dev]
     image: rabbitmq:3.8-management
     container_name: rabbitmq
     ports:

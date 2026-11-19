@@ -11,9 +11,14 @@ dotenv.config();
 
 const app = express();
 
+const apiRateLimit = Number(process.env.API_RATE_LIMIT || 5000);
+const apiRateLimitWindowMs = Number(
+  process.env.API_RATE_LIMIT_WINDOW_MS || 60_000
+);
+
 const rateLimiter = rateLimit({
-  windowMs: 1 * 60 * 1000,
-  max: 100,
+  windowMs: apiRateLimitWindowMs,
+  max: apiRateLimit,
   handler: (_req, res) => {
     res.status(429).json({ error: "Too many requests" });
   },
@@ -21,7 +26,9 @@ const rateLimiter = rateLimit({
 
 app.use(cors());
 app.use("/api", rateLimiter);
-app.use(morgan("dev"));
+app.use(morgan(process.env.NODE_ENV === "production" ? "tiny" : "dev", {
+  skip: (_req, res) => process.env.NODE_ENV === "production" && res.statusCode < 400,
+}));
 app.use(express.json());
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));

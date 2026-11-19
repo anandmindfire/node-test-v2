@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import redis from "@/redis";
+import { releaseCartInventory } from "@/services";
 
 const clearCart = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -13,19 +14,20 @@ const clearCart = async (req: Request, res: Response, next: NextFunction) => {
 
     const sessionKey = `sessions:${cartSessionId}`;
     const cartKey = `carts:${cartSessionId}`;
-    const result = await redis
-      .multi()
-      .exists(sessionKey)
-      .del(sessionKey, cartKey)
-      .exec();
-
-    const sessionExists = result?.[0]?.[1] === 1;
+    const sessionExists = await redis.exists(sessionKey);
     if (!sessionExists) {
       console.log("Cart session id not found");
       res.status(400).json({ data: [] });
       return;
     }
 
+    const released = await releaseCartInventory(cartSessionId);
+    if (!released) {
+      res.status(503).json({ error: "Unable to release cart inventory; cart was preserved" });
+      return;
+    }
+
+    await redis.del(sessionKey, cartKey);
     console.log("Cart cleared successfully");
 
     res.status(200).json({

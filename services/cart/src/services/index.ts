@@ -3,12 +3,12 @@ import redis from "@/redis";
 import axios from "axios";
 import { StoredCartItemSchema } from "@/schemas";
 
-const ClearCart = async (sessionId: string) => {
+export const releaseCartInventory = async (sessionId: string): Promise<boolean> => {
   try {
     const data = await redis.hgetall(`carts:${sessionId}`);
     if (Object.keys(data).length === 0) {
       console.log("Cart is empty");
-      return;
+      return true;
     }
 
     const items = Object.keys(data).map((key) => {
@@ -37,7 +37,7 @@ const ClearCart = async (sessionId: string) => {
         `${INVENTORY_SERVICE_URL}/inventorys/${item.inventoryId}`,
         {
           quantity: item.quantity,
-          actionType: "OUT",
+          actionType: "IN",
         }
       );
     }));
@@ -52,15 +52,12 @@ const ClearCart = async (sessionId: string) => {
         sessionId,
         failedInventoryIds: failedUpdates.map(({ inventoryId }) => inventoryId),
       });
-      return;
+      return false;
     }
 
-    console.log("Inventory updated successfully");
-
-    console.log("Cart cleared successfully");
+    return true;
   } catch (error) {
     console.error("Error clearing cart:", error);
+    return false;
   }
 };
-
-export default ClearCart;

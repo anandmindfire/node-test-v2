@@ -355,8 +355,18 @@ const openApiSpec = {
             description: "The order was placed.",
             content: {
               "application/json": {
-                schema: { type: "string" },
-                example: "Order placed successfully",
+                schema: {
+                  type: "object",
+                  required: ["message", "order"],
+                  properties: {
+                    message: { type: "string", example: "Order placed successfully" },
+                    order: {
+                      type: "object",
+                      description: "The created order, including its order items.",
+                      additionalProperties: true,
+                    },
+                  },
+                },
               },
             },
           },
