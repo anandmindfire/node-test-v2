@@ -26,7 +26,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",
-    "scenarios": "tsx scenarios/index.ts"
+    "scenarios": "tsx scenarios/index.ts",
+    "load:k6": "k6 run load-tests/k6.js"
   },
   "lint-staged": {
     "**/*.{ts,tsx}": [

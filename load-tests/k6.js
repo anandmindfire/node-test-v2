@@ -3,7 +3,7 @@ import { check } from "k6";
 
 const baseUrl = __ENV.BASE_URL || "http://localhost:8081";
 const targetRps = Number(__ENV.TARGET_RPS || 3000);
-const duration = __ENV.DURATION || "2m";
+const duration = __ENV.DURATION || "5m";
 const endpoint = __ENV.ENDPOINT || "/health";
 
 export const options = {
@@ -13,8 +13,8 @@ export const options = {
       rate: targetRps,
       timeUnit: "1s",
       duration,
-      preAllocatedVUs: Number(__ENV.PREALLOCATED_VUS || 1000),
-      maxVUs: Number(__ENV.MAX_VUS || 5000),
+      preAllocatedVUs: Number(__ENV.PREALLOCATED_VUS || 4000),
+      maxVUs: Number(__ENV.MAX_VUS || 10000),
     },
   },
   thresholds: {

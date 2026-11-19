@@ -163,6 +163,24 @@ In production mode:
 | `pnpm db:generate` | Generate an isolated Prisma Client for each database service |
 | `pnpm docker:build` | Build all Docker images without starting |
 
+## Load test (k6)
+
+Install [Grafana k6](https://grafana.com/docs/k6/latest/set-up/install-k6/) on a load generator separate from the API host, start the gateway and its dependencies, then run:
+
+```bash
+pnpm load:k6
+```
+
+The assignment benchmark is **3,000–5,000 requests per second, depending on the API**. The default test uses the 3,000 RPS baseline for 5 minutes against `GET http://localhost:8081/health`. Set `TARGET_RPS` within the benchmark range to exercise a particular API at its expected load:
+
+```bash
+BASE_URL=http://localhost:8081 ENDPOINT=/health TARGET_RPS=5000 DURATION=5m pnpm load:k6
+```
+
+The k6 thresholds require fewer than 1% failed requests, p95 latency under 500 ms, p99 under 1 s, over 99% successful checks, and no dropped iterations. A passing run indicates the selected endpoint met those thresholds in that environment; it does not predict throughput for database-backed routes. Set `ENDPOINT` to a read-only route appropriate for your test data to benchmark a specific API.
+
+The gateway's `/api` rate limiter defaults to 5,000 requests per minute per client IP, which is below the benchmark range. For a controlled load test of `/api` routes, raise `API_RATE_LIMIT` above the total expected requests during the rate-limit window (for example, `API_RATE_LIMIT=15000000` for five minutes at 5,000 RPS). This limit is in-memory and per gateway instance; use a shared store or suitable production rate-limiting strategy when running multiple instances. `/health` is outside the limiter.
+
 ---
 
 ## API Endpoints
