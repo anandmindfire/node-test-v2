@@ -31,7 +31,7 @@ export const createHandler = (
         });
       }
 
-      const { data } = await axios({
+      const { data, status } = await axios({
         method,
         url,
         data: ["post", "put", "patch"].includes(method.toLowerCase())
@@ -39,15 +39,23 @@ export const createHandler = (
           : undefined,
         params: {},
         headers: {
-          "x-user-id": req.headers["x-user-email"] || "",
-          "x-user-email": req.headers["x-user-email"] || "",
-          "x-user-name": req.headers["x-user-name"] || "",
-          "x-user-role": req.headers["x-user-role"] || "",
+          ...(req.headers["x-user-id"]
+            ? { "x-user-id": req.headers["x-user-id"] }
+            : {}),
+          ...(req.headers["x-user-email"]
+            ? { "x-user-email": req.headers["x-user-email"] }
+            : {}),
+          ...(req.headers["x-user-name"]
+            ? { "x-user-name": req.headers["x-user-name"] }
+            : {}),
+          ...(req.headers["x-user-role"]
+            ? { "x-user-role": req.headers["x-user-role"] }
+            : {}),
           "user-agent": req.headers["user-agent"],
         },
       });
 
-      res.json(data);
+      res.status(status).json(data);
     } catch (error) {
       if (error instanceof axios.AxiosError) {
         return res
