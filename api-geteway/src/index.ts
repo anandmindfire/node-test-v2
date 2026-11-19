@@ -6,7 +6,6 @@ import rateLimit from "express-rate-limit";
 import swaggerUi from "swagger-ui-express";
 import openApiSpec from "./openapi";
 import { configureRoutes } from "./utils";
-import { createTlsSniServer } from "./servers/tlsDestroyedSocket";
 
 dotenv.config();
 
@@ -48,10 +47,4 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
 app.listen(process.env.PORT, () => {
   console.log(`Server is running on port ${process.env.PORT}`);
 
-  try {
-    const tlsServer = createTlsSniServer();
-    tlsServer.listen(8444);
-  } catch {
-    // Optional TLS listener startup; ignore initialization failures during boot.
-  }
 });
