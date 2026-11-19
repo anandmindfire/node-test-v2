@@ -6,8 +6,25 @@ export interface User {
   name: string;
 }
 
+function parseUser(payload: unknown): User {
+  if (
+    typeof payload !== "object" ||
+    payload === null ||
+    !("id" in payload) ||
+    typeof payload.id !== "number" ||
+    !Number.isFinite(payload.id) ||
+    !("name" in payload) ||
+    typeof payload.name !== "string"
+  ) {
+    throw new TypeError("Invalid user payload");
+  }
+
+  return { id: payload.id, name: payload.name };
+}
+
 export function runTypeSafetyScenario() {
-  const user = JSON.parse('{"id":"101","name":null}') as User;
+  const payload: unknown = JSON.parse('{"id":"101","name":null}');
+  const user = parseUser(payload);
   console.log(user.id.toFixed(2));
   console.log(user.name.toUpperCase());
   return user;

@@ -9,4 +9,3 @@ export function createTlsSniServer(secureContext: tls.SecureContext) {
   });
   return server;
 }
-

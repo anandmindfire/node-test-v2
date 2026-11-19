@@ -1,11 +1,10 @@
-// Bug: DNS validation bypass using null bytes (CVE-2026-105482)
 import dns from "node:dns/promises";
 
 export const hostname = "trusted.example";
 
 const DOMAIN_LABEL = /^(?!-)[a-z0-9-]{1,63}(?<!-)$/i;
 
-export async function validateAndResolve(input: string) {
+export async function validateAndResolve(input: string): Promise<string[]> {
   if (typeof input !== "string" || input.length === 0 || input.includes("\0")) {
     throw new TypeError("Domain must be a non-empty hostname without null bytes");
   }
@@ -24,7 +23,5 @@ export async function validateAndResolve(input: string) {
     throw new TypeError(`Domain must be ${hostname} or a subdomain of it`);
   }
 
-  // Resolve only the exact validated, normalized name used by the allowlist check.
   return dns.resolve4(normalized);
 }
-

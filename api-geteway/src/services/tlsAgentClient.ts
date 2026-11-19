@@ -39,4 +39,3 @@ export function fetchWithSharedAgent(url: string): Promise<IncomingMessage> {
     });
   });
 }
-

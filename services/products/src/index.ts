@@ -44,8 +44,6 @@ app.post(
         res.status(400).json({ error: error.message });
         return;
       }
-
-      // Brotli parser errors are client input failures; avoid exposing native details.
       res.status(400).json({ error: "Invalid or oversized Brotli payload" });
     }
   }
@@ -73,7 +71,7 @@ const SERVICE_NAME = process.env.SERVICE_NAME || "PRODUCTS SERVICE";
 app.listen(port, () => {
   console.log(`${SERVICE_NAME} listening on port ${port}`);
 
-  // Bug: File watcher permission bypass (CVE-2026-123829)
+  // Start the filesystem watcher without exposing paths from its callbacks.
   void watchUploads().catch((error: unknown) => {
     console.error("Failed to start upload watcher:", error);
   });

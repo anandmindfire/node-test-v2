@@ -5,7 +5,7 @@ import { NextFunction, Request, Response } from "express";
 const updateInventory = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
     //check in inventory exist
@@ -29,16 +29,6 @@ const updateInventory = async (
       return;
     }
 
-    //Last History
-    const lastHistory = await prisma.history.findFirst({
-      where: {
-        inventoryId: id,
-      },
-      orderBy: {
-        createdAt: "desc",
-      },
-    });
-
     let newQuantity = inventory.quantity;
 
     if (parseBody.data.actionType === "IN") {
@@ -47,6 +37,11 @@ const updateInventory = async (
       newQuantity -= parseBody.data.quantity;
     } else {
       res.status(400).json({ error: "Invalid action type" });
+      return;
+    }
+
+    if (newQuantity < 0) {
+      res.status(400).json({ error: "Insufficient inventory" });
       return;
     }
 
@@ -60,7 +55,7 @@ const updateInventory = async (
           create: {
             actionType: parseBody.data.actionType,
             quantityChange: parseBody.data.quantity,
-            lastQuantity: lastHistory?.newQuantity ?? inventory.quantity,
+            lastQuantity: inventory.quantity,
             newQuantity,
           },
         },
