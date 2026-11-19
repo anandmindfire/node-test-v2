@@ -14,7 +14,7 @@
     "dev:user": "pnpm --filter user dev",
     "build": "pnpm -r build",
     "start": "pnpm -r --parallel start",
-    "infra:up": "docker compose up -d",
+    "infra:up": "docker compose --profile dev up -d",
     "infra:down": "docker compose down",
     "prod:up": "docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d",
     "prod:down": "docker compose -f docker-compose.yml -f docker-compose.prod.yml down",

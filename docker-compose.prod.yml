@@ -1,10 +1,18 @@
 # docker-compose.prod.yml
-# Production: all application services + infrastructure
+# Production application services. Infrastructure must be supplied separately.
 # Usage: docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build
 
 version: "3.8"
 
 services:
+  postgres:
+    ports: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD to a strong production password}
+
+  redis:
+    ports: !reset []
+
   # ---- Application Services ----
 
   api-gateway:
@@ -42,17 +50,15 @@ services:
       dockerfile: Dockerfile
     container_name: auth
     restart: on-failure
-    ports:
-      - "4003:4003"
     environment:
       PORT: 4003
       SERVICE_NAME: AUTH SERVICE
       NODE_ENV: production
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/auth_db?schema=public
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/auth_db?schema=public
       USER_SERVICE_URL: http://user:4004
       EMAIL_SERVICE_URL: http://email:4005
       VERIFICATION_CODE_TTL_MS: ${VERIFICATION_CODE_TTL_MS:-86400000}
-      JWT_SCRECT_KEY: ${JWT_SECRET_KEY:-change-me-in-production}
+      JWT_SCRECT_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY to a strong production secret}
     depends_on:
       postgres:
         condition: service_healthy
@@ -65,13 +71,11 @@ services:
       dockerfile: Dockerfile
     container_name: user
     restart: on-failure
-    ports:
-      - "4004:4004"
     environment:
       PORT: 4004
       SERVICE_NAME: USER SERVICE
       NODE_ENV: production
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/user_db?schema=public
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/user_db?schema=public
       INVENTORY_SERVICE_URL: http://inventorys:4002
     depends_on:
       postgres:
@@ -85,21 +89,17 @@ services:
       dockerfile: Dockerfile
     container_name: email
     restart: on-failure
-    ports:
-      - "4005:4005"
     environment:
       PORT: 4005
       SERVICE_NAME: EMAIL SERVICE
       NODE_ENV: production
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/email_db?schema=public
-      SMTP_HOST: mailhog
-      SMTP_PORT: 1025
-      DEFAULT_EMAIL: admin@gmail.com
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/email_db?schema=public
+      SMTP_HOST: ${SMTP_HOST:?Set SMTP_HOST to your production mail server}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      DEFAULT_EMAIL: ${DEFAULT_EMAIL:?Set DEFAULT_EMAIL to a verified sender address}
     depends_on:
       postgres:
         condition: service_healthy
-      mailhog:
-        condition: service_started
     networks:
       - ecommerce-network
 
@@ -109,13 +109,11 @@ services:
       dockerfile: Dockerfile
     container_name: products
     restart: on-failure
-    ports:
-      - "4001:4001"
     environment:
       PORT: 4001
       SERVICE_NAME: PRODUCTS SERVICE
       NODE_ENV: production
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/product_db?schema=public
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/product_db?schema=public
       INVENTORY_SERVICE_URL: http://inventorys:4002
     depends_on:
       postgres:
@@ -129,13 +127,11 @@ services:
       dockerfile: Dockerfile
     container_name: inventorys
     restart: on-failure
-    ports:
-      - "4002:4002"
     environment:
       PORT: 4002
       SERVICE_NAME: INVENTORY SERVICE
       NODE_ENV: production
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/inventory_db?schema=public
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/inventory_db?schema=public
     depends_on:
       postgres:
         condition: service_healthy
@@ -148,8 +144,6 @@ services:
       dockerfile: Dockerfile
     container_name: cart
     restart: on-failure
-    ports:
-      - "4006:4006"
     environment:
       PORT: 4006
       SERVICE_NAME: CART SERVICE
@@ -169,13 +163,11 @@ services:
       dockerfile: Dockerfile
     container_name: order
     restart: on-failure
-    ports:
-      - "4007:4007"
     environment:
       PORT: 4007
       SERVICE_NAME: ORDER SERVICE
       NODE_ENV: production
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/order_db?schema=public
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/order_db?schema=public
       INVENTORY_SERVICE_URL: http://inventorys:4002
       CART_SERVICE_URL: http://cart:4006
       EMAIL_SERVICE_URL: http://email:4005
