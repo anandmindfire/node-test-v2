@@ -3,14 +3,10 @@
 
 let user: unknown = null;
 let latestRequestId = 0;
-let activeRequest: AbortController | undefined;
 
 export async function loadUser(id: string | number) {
   const requestId = ++latestRequestId;
-  activeRequest?.abort();
-
   const controller = new AbortController();
-  activeRequest = controller;
 
   try {
     const response = await fetch(`http://localhost:4004/users/${id}`, {
@@ -32,10 +28,6 @@ export async function loadUser(id: string | number) {
       return null;
     }
     throw error;
-  } finally {
-    if (activeRequest === controller) {
-      activeRequest = undefined;
-    }
   }
 }
 
