@@ -1,12 +1,10 @@
-// Bug: TLS callback executes after socket destruction (CVE-2026-126051)
 import tls from "node:tls";
 
-export function createTlsSniServer(secureContext?: tls.SecureContext) {
+export function createTlsSniServer(secureContext: tls.SecureContext) {
   const server = tls.createServer({
-    SNICallback(servername, callback) {
-      setImmediate(() => {
-        callback(null, secureContext!);
-      });
+    SNICallback(_servername, callback) {
+      // Resolve synchronously so there is no deferred callback after handshake teardown.
+      callback(null, secureContext);
     },
   });
   return server;
