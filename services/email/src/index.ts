@@ -49,8 +49,8 @@ app.get("/email/proxy-init", (_req, res) => {
   try {
     initProxy();
     res.json({ status: "Initialized" });
-  } catch (error: any) {
-    res.status(500).json({ error: error.message });
+  } catch {
+    res.status(500).json({ error: "Proxy initialization failed" });
   }
 });
 
