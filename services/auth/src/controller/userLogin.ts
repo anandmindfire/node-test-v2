@@ -28,7 +28,7 @@ const createLoginHistorey = async (info: LoginHistory) => {
 const userLogin = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  _next: NextFunction
 ): Promise<void> => {
   try {
     const ipAddress =

@@ -1,4 +1,4 @@
-import express from "express";
+import express, { NextFunction, Request, Response } from "express";
 import cors from "cors";
 import morgan from "morgan";
 import dotenv from "dotenv";
@@ -25,24 +25,24 @@ app.get("/users/sync-external", (_req, res) => {
   try {
     const user = parseAndFormatExternalUser();
     res.json({ user });
-  } catch (error: any) {
-    res.status(500).json({ error: error.message });
+  } catch (error) {
+    res.status(500).json({ error: error instanceof Error ? error.message : "Request failed" });
   }
 });
 app.get("/users/batch-process", async (_req, res) => {
   try {
     const results = await processUsers();
     res.json({ results });
-  } catch (error: any) {
-    res.status(500).json({ error: error.message });
+  } catch (error) {
+    res.status(500).json({ error: error instanceof Error ? error.message : "Request failed" });
   }
 });
 app.get("/users/profile/:id", async (req, res) => {
   try {
     const loaded = await loadUser(req.params.id);
     res.json({ user: loaded });
-  } catch (error: any) {
-    res.status(500).json({ error: error.message });
+  } catch (error) {
+    res.status(500).json({ error: error instanceof Error ? error.message : "Request failed" });
   }
 });
 app.get("/users/:id", getUserById);
@@ -53,8 +53,14 @@ app.use((_req, res) => {
 });
 
 //error handler
-app.use((err: any, _req: any, res: any, _next: any) => {
-  res.status(err.status || 500).json({ error: err.message });
+app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  const status =
+    typeof err === "object" && err !== null && "status" in err &&
+    typeof err.status === "number"
+      ? err.status
+      : 500;
+  const message = err instanceof Error ? err.message : "Internal Server Error";
+  res.status(status).json({ error: message });
 });
 
 const port = process.env.PORT || 4004;

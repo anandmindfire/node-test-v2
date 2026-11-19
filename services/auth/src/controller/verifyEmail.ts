@@ -7,8 +7,6 @@ import { EMAIL_SERVICE_URL } from "@/config";
 
 const verifyEmail = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { id } = req.params;
-
     const parseBody = userVerifySchema.safeParse(req.body);
 
     if (!parseBody.success) {

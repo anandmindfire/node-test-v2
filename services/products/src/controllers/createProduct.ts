@@ -3,7 +3,6 @@ import prisma from "@/prisma";
 import { productCreateSchema } from "@/schemas";
 import { INVENTORY_SERVICE_URL } from "@/config";
 import axios from "axios";
-import { error } from "console";
 
 const createProduct = async (
   req: Request,
