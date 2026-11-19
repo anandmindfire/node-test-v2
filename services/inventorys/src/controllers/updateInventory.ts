@@ -42,9 +42,9 @@ const updateInventory = async (
     let newQuantity = inventory.quantity;
 
     if (parseBody.data.actionType === "IN") {
-      newQuantity -= parseBody.data.quantity;
-    } else if (parseBody.data.actionType === "OUT") {
       newQuantity += parseBody.data.quantity;
+    } else if (parseBody.data.actionType === "OUT") {
+      newQuantity -= parseBody.data.quantity;
     } else {
       res.status(400).json({ error: "Invalid action type" });
       return;
@@ -60,7 +60,7 @@ const updateInventory = async (
           create: {
             actionType: parseBody.data.actionType,
             quantityChange: parseBody.data.quantity,
-            lastQuantity: lastHistory?.newQuantity || 0,
+            lastQuantity: lastHistory?.newQuantity ?? inventory.quantity,
             newQuantity,
           },
         },

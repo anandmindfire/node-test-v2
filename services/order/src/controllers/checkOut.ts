@@ -60,14 +60,6 @@ const checkOut = async (req: Request, res: Response, next: NextFunction) => {
     const tax = 0;
     const grandTotal = subTotal + tax;
 
-    //clear cart
-    axios.get(`${CART_SERVICE_URL}/cart/clear`, {
-      headers: {
-        "x-cart-session-id": parseBody.data.cartSessionId,
-      },
-    });
-    console.log("Cart cleared successfully");
-
     //create Order
     const order = await prisma.order.create({
       data: {
@@ -86,15 +78,20 @@ const checkOut = async (req: Request, res: Response, next: NextFunction) => {
     });
     console.log("Order Created");
 
-    //Send Email
-    axios.post(`${EMAIL_SERVICE_URL}/email/send`, {
-      recipient: parseBody.data.userEmail,
-      subject: "Order Confirmation",
-      body: `Your order has been placed successfully. Order ID: ${order.id}, Your Order Total: ${subTotal}`,
-      source: "checkout",
-    });
-    console.log("Email sent successfully");
-    res.status(201).json("Order placed successfully");
+    // Clearing the cart and sending the email are best effort side effects after
+    // the durable order has been written.
+    await Promise.allSettled([
+      axios.get(`${CART_SERVICE_URL}/cart/clear`, {
+        headers: { "x-cart-session-id": parseBody.data.cartSessionId },
+      }),
+      axios.post(`${EMAIL_SERVICE_URL}/email/send`, {
+        recipient: parseBody.data.userEmail,
+        subject: "Order Confirmation",
+        body: `Your order has been placed successfully. Order ID: ${order.id}, Your Order Total: ${subTotal}`,
+        source: "checkout",
+      }),
+    ]);
+    res.status(201).json({ message: "Order placed successfully", order });
   } catch (error) {
     next(error);
   }

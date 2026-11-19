@@ -12,7 +12,7 @@ export const REDIS_PORT = process.env.REDIS_PORT
 
 export const CART_TTL = process.env.CART_TTL
   ? parseInt(process.env.CART_TTL)
-  : 60; // 1 day
+  : 60 * 60 * 24; // 1 day
 
 export const INVENTORY_SERVICE_URL =
   process.env.INVENTORY_SERVICE_URL || "http://localhost:4002";

@@ -1,5 +1,5 @@
 import { REDIS_HOST, REDIS_PORT } from "@/config";
-import ClearCart from "@/services";
+import { releaseCartInventory } from "@/services";
 import { Redis } from "ioredis";
 
 const redis = new Redis({
@@ -13,12 +13,12 @@ redis.config("SET", "notify-keyspace-events", "Ex");
 redis.subscribe(CHANNEL_KEY);
 redis.on("message", async (channel, message) => {
   if (channel === CHANNEL_KEY) {
-    if (!message.startsWith("carts:")) return;
+    if (!message.startsWith("sessions:")) return;
 
-    const cartKey = message.split(":")[0];
-
-    if (!cartKey) return;
-    ClearCart(cartKey);
+    const sessionId = message.slice("sessions:".length);
+    if (!sessionId) return;
+    const released = await releaseCartInventory(sessionId);
+    if (released) await redis.del(`carts:${sessionId}`);
 
     console.log("Key expired", message);
   }
