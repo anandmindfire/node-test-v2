@@ -25,4 +25,3 @@ export function createHttp2SessionServer() {
 
   return server;
 }
-

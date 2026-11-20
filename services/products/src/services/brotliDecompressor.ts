@@ -6,9 +6,7 @@ const decompress = promisify(brotliDecompress);
 export const MAX_COMPRESSED_BYTES = 1024 * 1024;
 export const MAX_DECOMPRESSED_BYTES = 10 * 1024 * 1024;
 
-export async function decompressUntrustedData(
-  compressedData: Buffer
-): Promise<Buffer> {
+export async function decompressUntrustedData(compressedData: Buffer): Promise<Buffer> {
   if (!Buffer.isBuffer(compressedData)) {
     throw new TypeError("Compressed payload must be a buffer");
   }

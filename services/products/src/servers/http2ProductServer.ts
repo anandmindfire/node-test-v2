@@ -10,7 +10,6 @@ export function createHttp2Server(port = 3001) {
       streamClosed = true;
     });
     stream.on("error", (error) => {
-      // A reset stream is a normal client cancellation; avoid an unhandled error.
       if (!streamClosed) {
         console.error("HTTP/2 stream failed:", error.message);
       }
@@ -38,4 +37,3 @@ export function createHttp2Server(port = 3001) {
   server.listen(port);
   return server;
 }
-

@@ -6,7 +6,7 @@ import { inventorySchema } from "@/schemas";
 const createInventory = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
     const parseBody = inventorySchema.safeParse(req.body);
