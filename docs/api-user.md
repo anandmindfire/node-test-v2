@@ -3,6 +3,8 @@
 **Base URL:** `http://localhost:4004`
 **Gateway Prefix:** `/api/users`
 
+`POST /users` is exposed through the gateway without authentication. `GET /users/:id` requires a bearer token. The user service also registers sync, batch, and profile helper routes that are not exposed through the gateway.
+
 ---
 
 ## POST `/users`

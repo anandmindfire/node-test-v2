@@ -1,7 +1,7 @@
 # Cart Service API
 
 **Base URL:** `http://localhost:4006`
-**Gateway Prefix:** `/api/cart`
+**Gateway Prefix:** `/api/cart` (all three gateway routes require a bearer token)
 
 The cart service uses **Redis** for storage. Cart sessions have a configurable TTL (default 60 seconds) and are identified by a session ID passed via the `x-cart-session-id` header.
 
@@ -9,7 +9,7 @@ The cart service uses **Redis** for storage. Cart sessions have a configurable T
 
 ## POST `/cart`
 
-Add an item to the cart. Creates a new cart session if one doesn't exist. Validates inventory availability and deducts stock.
+Add an item to the cart. Creates a new cart session if one doesn't exist and checks inventory availability. In the current implementation, adding the item does not deduct stock; stock is checked against the requested cart quantity.
 
 ### Headers
 
@@ -51,8 +51,8 @@ Add an item to the cart. Creates a new cart session if one doesn't exist. Valida
 ```
 
 ### Notes
-- The `x-cart-session-id` is also returned in the response header for new sessions.
-- Adding an item automatically deducts inventory via the Inventory service (`PUT /inventorys/:id` with `actionType: OUT`).
+- For a new session, the implementation returns the session ID in the JSON field `cartSesstionId` (including the current spelling) and in the `x-cart-session-id` response header.
+- Clearing a cart attempts to release its reserved inventory through the Inventory service.
 
 ---
 

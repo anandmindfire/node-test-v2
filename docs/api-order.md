@@ -1,7 +1,9 @@
 # Order Service API
 
 **Base URL:** `http://localhost:4007`
-**Gateway Prefix:** `/api/orders`
+**Gateway Prefix:** `/api/orders` (all routes require a bearer token at the gateway)
+
+The gateway verifies the token and forwards the resulting user headers, but the current order handlers do not use those headers for ownership checks.
 
 ---
 
@@ -10,6 +12,8 @@
 Place an order from the current cart. Fetches cart items, resolves product details, calculates totals, creates the order, clears the cart, and sends a confirmation email.
 
 ### Request Body
+
+The current implementation accepts the identity and contact fields below from the request body. The gateway separately verifies the bearer token and forwards user identity headers, but checkout does not currently use those headers to populate the order. Clients should not treat body-supplied identity as verified.
 
 | Field | Type | Required | Validation |
 |-------|------|----------|------------|
@@ -81,11 +85,13 @@ Place an order from the current cart. Fetches cart items, resolves product detai
 5. Clears the cart via Cart service (`GET /cart/clear`)
 6. Sends order confirmation email via Email service
 
+Cart clearing and email sending are best-effort after the order is stored; checkout can return success even if either side effect fails.
+
 ---
 
 ## GET `/orders`
 
-List orders in newest-first order. The endpoint returns all statuses by default and paginates results.
+List orders in newest-first order. The endpoint returns all statuses by default and paginates results. It currently returns orders across users; authorization is required, but ownership filtering is not implemented.
 
 ### Query Parameters
 
@@ -122,7 +128,7 @@ Example: `GET /orders?limit=20&offset=0`
 
 ## GET `/orders/:id`
 
-Get a single order with its items.
+Get a single order with its items. The current implementation does not check that the order belongs to the authenticated user.
 
 ### Path Parameters
 

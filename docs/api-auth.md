@@ -3,6 +3,8 @@
 **Base URL:** `http://localhost:4003`
 **Gateway Prefix:** `/api/auth`
 
+All four auth routes below are exposed through the gateway without bearer authentication.
+
 ---
 
 ## POST `/auth/register`
@@ -88,8 +90,8 @@ Authenticate a user and receive a JWT access token.
 ```
 
 ### Notes
-- Login attempts (success and failed) are recorded in the history table.
-- JWT token expires in 24 hours.
+- Login attempts (success and failed) are recorded in the history table. A failed lookup for an unknown email is recorded with user ID `GUEST`.
+- JWT token expires in 1 hour in the current login implementation.
 
 ---
 

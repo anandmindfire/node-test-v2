@@ -176,11 +176,13 @@ pnpm load:k6
 
 The assignment benchmark is **3,000–5,000 requests per second, depending on the API**. The sample env targets the 3,000 RPS baseline for 5 minutes against `GET http://localhost:8081/health`; adjust `TARGET_RPS` within the range and `ENDPOINT` to a read-only route appropriate for your test data. k6 requires fewer than `FAILURE_RATE` failed requests, p95/p99 latency below their configured millisecond limits, more than `SUCCESS_RATE` successful checks, and no dropped iterations. A passing run only demonstrates that the selected endpoint met these thresholds in that environment.
 
-The gateway's `/api` rate limiter defaults to 5,000 requests per minute per client IP, which is below the benchmark range. Set `API_RATE_LIMIT` and `API_RATE_LIMIT_WINDOW_MS` in `api-geteway/.env` above the expected requests during the rate-limit window before testing `/api` routes. For example, use `API_RATE_LIMIT=1500000` and `API_RATE_LIMIT_WINDOW_MS=300000` for five minutes at 5,000 RPS. The production Compose file reads these settings from the root `.env`. The limiter is in-memory and per gateway instance; use a shared store or suitable production rate-limiting strategy when running multiple instances. `/health` is outside the limiter.
+The sample target `/health` is outside the gateway's `/api` rate limiter. API route load tests are subject to the configured limiter, whose default is 5,000 requests per minute per client IP.
 
 ---
 
 ## API Endpoints
+
+The gateway route table in `api-geteway/src/config.json` defines the endpoints reachable through port `8081`. The individual service API pages identify service-only routes separately.
 
 All routes are prefixed with `/api` through the gateway.
 
@@ -204,6 +206,8 @@ All routes are prefixed with `/api` through the gateway.
 |--------|----------|------|-------------|
 | PUT | `/api/inventorys/:id` | Yes | Update inventory |
 | GET | `/api/inventorys/:id/details` | No | Get inventory details |
+
+The inventory service also has `POST /inventorys` and `GET /inventorys/:id` routes for direct service use. They are not exposed by the gateway.
 
 ### Users (`/api/users`)
 | Method | Endpoint | Auth | Description |
@@ -230,6 +234,8 @@ All routes are prefixed with `/api` through the gateway.
 | POST | `/api/orders/checkout` | Yes | Place an order |
 | GET | `/api/orders` | Yes | List orders |
 | GET | `/api/orders/:id` | Yes | Get order by ID |
+
+OpenAPI documentation is available at `GET /api-docs` and its JSON definition at `GET /api-docs.json`.
 
 ### Health Check
 | Method | Endpoint | Description |

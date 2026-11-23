@@ -1,7 +1,9 @@
 # Email Service API
 
 **Base URL:** `http://localhost:4005`
-**Gateway Prefix:** `/api`
+**Gateway routes:** `POST http://localhost:8081/api/email/send` and `GET http://localhost:8081/api/emails`
+
+These routes require a bearer token at the gateway. The email service also registers `/email/validate-domain` and `/email/proxy-init`, but they are not exposed through the gateway; direct service access should be limited to trusted internal callers.
 
 ---
 
