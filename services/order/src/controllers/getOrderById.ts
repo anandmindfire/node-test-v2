@@ -7,9 +7,16 @@ const getOrderById = async (
   next: NextFunction
 ) => {
   try {
-    const order = await prisma.order.findUnique({
+    const userId = req.headers["x-user-id"];
+    if (typeof userId !== "string" || userId.length === 0) {
+      res.status(401).json({ message: "Unauthorized" });
+      return;
+    }
+
+    const order = await prisma.order.findFirst({
       where: {
         id: req.params.id,
+        userId,
       },
       include: {
         orderItems: true,

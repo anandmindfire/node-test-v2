@@ -381,7 +381,7 @@ const openApiSpec = {
         operationId: "getOrders",
         security: authenticated,
         responses: {
-          "200": jsonResponse("Orders in all statuses were returned newest first."),
+          "200": jsonResponse("The authenticated user's orders were returned newest first."),
           ...commonErrors,
         },
       },
@@ -402,7 +402,7 @@ const openApiSpec = {
           },
         ],
         responses: {
-          "200": jsonResponse("The order was returned."),
+          "200": jsonResponse("The order was returned if it belongs to the authenticated user."),
           ...commonErrors,
         },
       },

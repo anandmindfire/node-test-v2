@@ -3,7 +3,7 @@
 **Base URL:** `http://localhost:4007`
 **Gateway Prefix:** `/api/orders` (all routes require a bearer token at the gateway)
 
-The gateway verifies the token and forwards the resulting user headers, but the current order handlers do not use those headers for ownership checks.
+The gateway verifies the token and forwards the resulting user identity. Both order reads are restricted to the authenticated user's orders.
 
 ---
 
@@ -91,7 +91,7 @@ Cart clearing and email sending are best-effort after the order is stored; check
 
 ## GET `/orders`
 
-List orders in newest-first order. The endpoint returns all statuses by default and paginates results. It currently returns orders across users; authorization is required, but ownership filtering is not implemented.
+List orders in newest-first order and paginate results. The endpoint returns only orders belonging to the authenticated user.
 
 ### Query Parameters
 
@@ -128,7 +128,7 @@ Example: `GET /orders?limit=20&offset=0`
 
 ## GET `/orders/:id`
 
-Get a single order with its items. The current implementation does not check that the order belongs to the authenticated user.
+Get a single order with its items. The endpoint returns the order only if it belongs to the authenticated user.
 
 ### Path Parameters
 
