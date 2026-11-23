@@ -14,6 +14,8 @@ Complete API reference for all microservices. All endpoints are accessible throu
 | Order | [api-order.md](api-order.md) | `localhost:4007` | `/api/orders` |
 | Email | [api-email.md](api-email.md) | `localhost:4005` | `/api/email`, `/api/emails` |
 
+The gateway route table is authoritative for what is reachable through port `8081`. Service-only routes documented in individual pages require direct access to a service and should be treated as internal.
+
 ## Authentication
 
 Protected endpoints require a JWT token in the `Authorization` header:
@@ -41,7 +43,7 @@ Obtain a token via `POST /api/auth/login`. The API Gateway's auth middleware ver
 { "error": "Not Found" }
 ```
 
-**429 Too Many Requests** — Rate limited (100 req/min via gateway)
+**429 Too Many Requests** — Rate limited (gateway default: 5,000 requests per 60 seconds per client IP)
 ```json
 { "error": "Too many requests" }
 ```

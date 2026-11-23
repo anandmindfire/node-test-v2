@@ -16,7 +16,14 @@ const getOrders = async (req: Request, res: Response, next: NextFunction) => {
     }
 
     const { limit, offset } = parsedQuery.data;
+    const userId = req.headers["x-user-id"];
+    if (typeof userId !== "string" || userId.length === 0) {
+      res.status(401).json({ message: "Unauthorized" });
+      return;
+    }
+
     const orders = await prisma.order.findMany({
+      where: { userId },
       skip: offset,
       take: limit,
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],

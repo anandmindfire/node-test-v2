@@ -212,7 +212,7 @@ const openApiSpec = {
         tags: ["Users"],
         summary: "Get a user profile",
         description:
-          "The identifier is interpreted as an auth user ID unless field=authUserId is supplied.",
+          "The identifier is interpreted as a profile ID unless field=authUserId is supplied.",
         operationId: "getUser",
         security: authenticated,
         parameters: [
@@ -228,7 +228,7 @@ const openApiSpec = {
             name: "field",
             required: false,
             schema: { type: "string", enum: ["authUserId"] },
-            description: "Set to authUserId to look up by the profile ID.",
+            description: "Set to authUserId to look up by the auth user ID.",
           },
         ],
         responses: {
@@ -377,11 +377,11 @@ const openApiSpec = {
     "/api/orders": {
       get: {
         tags: ["Orders"],
-        summary: "List completed orders",
+        summary: "List orders",
         operationId: "getOrders",
         security: authenticated,
         responses: {
-          "200": jsonResponse("The completed orders were returned."),
+          "200": jsonResponse("The authenticated user's orders were returned newest first."),
           ...commonErrors,
         },
       },
@@ -402,7 +402,7 @@ const openApiSpec = {
           },
         ],
         responses: {
-          "200": jsonResponse("The order was returned."),
+          "200": jsonResponse("The order was returned if it belongs to the authenticated user."),
           ...commonErrors,
         },
       },

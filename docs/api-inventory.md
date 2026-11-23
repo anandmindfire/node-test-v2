@@ -1,11 +1,13 @@
 # Inventory Service API
 
 **Base URL:** `http://localhost:4002`
-**Gateway Prefix:** `/api/inventorys`
+**Gateway base:** `http://localhost:8081/api`
+
+The gateway currently exposes only `PUT /api/inventorys/:id` and `GET /api/inventorys/:id/details`. The service itself also registers `POST /inventorys` and `GET /inventorys/:id`; those routes are not available through the gateway. Direct service access should be limited to trusted internal callers.
 
 ---
 
-## POST `/inventorys`
+## Service-only: POST `/inventorys`
 
 Create a new inventory record for a product. Typically called internally by the Products service.
 
@@ -44,7 +46,7 @@ Create a new inventory record for a product. Typically called internally by the 
 
 ---
 
-## GET `/inventorys/:id`
+## Service-only: GET `/inventorys/:id`
 
 Get the current quantity for an inventory record.
 

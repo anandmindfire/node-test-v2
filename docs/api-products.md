@@ -3,6 +3,8 @@
 **Base URL:** `http://localhost:4001`
 **Gateway Prefix:** `/api/products`
 
+All three product operations (`GET /products`, `GET /products/:id`, and `POST /products`) are exposed through the gateway and require a bearer token.
+
 ---
 
 ## GET `/products`
