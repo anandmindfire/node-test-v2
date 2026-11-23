@@ -2,7 +2,6 @@ import express, { NextFunction, Request, Response } from "express";
 import dotenv from "dotenv";
 import cors from "cors";
 import morgan from "morgan";
-import rateLimit from "express-rate-limit";
 import { addToCart, clearCart, getMyCart } from "./controllers";
 import "@/events/onKeyExpier";
 
@@ -10,17 +9,8 @@ dotenv.config();
 
 const app = express();
 
-const rateLimiter = rateLimit({
-  windowMs: 1 * 60 * 1000, // 1 min
-  max: 100,
-  handler: (_req, res) => {
-    res.status(429).json({ error: "Too many requests" });
-  },
-});
-
 // Requiest logger
 app.use(cors());
-app.use("/cart", rateLimiter);
 app.use(morgan("dev"));
 app.use(express.json());
 
