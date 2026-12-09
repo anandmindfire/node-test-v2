@@ -86,7 +86,7 @@ Authenticate a user and receive a JWT access token.
 
 **400 Bad Request** — Invalid credentials, unverified, or inactive account
 ```json
-{ "error": "Invalid Creadentials" }
+{ "error": "Invalid Credentials" }
 ```
 
 ### Notes

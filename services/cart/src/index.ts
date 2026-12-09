@@ -3,13 +3,13 @@ import dotenv from "dotenv";
 import cors from "cors";
 import morgan from "morgan";
 import { addToCart, clearCart, getMyCart } from "./controllers";
-import "@/events/onKeyExpier";
+import "@/events/onKeyExpire";
 
 dotenv.config();
 
 const app = express();
 
-// Requiest logger
+// Request logger
 app.use(cors());
 app.use(morgan("dev"));
 app.use(express.json());
