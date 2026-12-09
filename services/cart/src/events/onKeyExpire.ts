@@ -9,8 +9,19 @@ const redis = new Redis({
 
 const CHANNEL_KEY = "__keyevent@0__:expired";
 
-redis.config("SET", "notify-keyspace-events", "Ex");
-redis.subscribe(CHANNEL_KEY);
+redis.on("error", (error) => {
+  console.error("Redis expiry listener error:", error.message);
+});
+
+void redis
+  .config("SET", "notify-keyspace-events", "Ex")
+  .catch((error: unknown) => {
+    console.error("Failed to configure Redis key expiry events:", error);
+  });
+void redis.subscribe(CHANNEL_KEY).catch((error: unknown) => {
+  console.error("Failed to subscribe to Redis key expiry events:", error);
+});
+
 redis.on("message", async (channel, message) => {
   if (channel === CHANNEL_KEY) {
     if (!message.startsWith("sessions:")) return;
