@@ -127,6 +127,9 @@ importers:
       express:
         specifier: ^4.21.2
         version: 4.22.1
+      helmet:
+        specifier: ^8.0.0
+        version: 8.1.0
       jsonwebtoken:
         specifier: ^9.0.2
         version: 9.0.3
@@ -246,6 +249,9 @@ importers:
       express:
         specifier: ^4.21.2
         version: 4.22.1
+      helmet:
+        specifier: ^8.0.0
+        version: 8.1.0
       jsonwebtoken:
         specifier: ^9.0.2
         version: 9.0.3
@@ -304,6 +310,9 @@ importers:
       express:
         specifier: ^4.21.2
         version: 4.22.1
+      helmet:
+        specifier: ^8.0.0
+        version: 8.1.0
       morgan:
         specifier: ^1.12.1
         version: 1.12.1
@@ -353,6 +362,9 @@ importers:
       express:
         specifier: ^4.21.2
         version: 4.22.1
+      helmet:
+        specifier: ^8.0.0
+        version: 8.1.0
       morgan:
         specifier: ^1.12.1
         version: 1.12.1
@@ -402,6 +414,9 @@ importers:
       express:
         specifier: ^4.21.2
         version: 4.22.1
+      helmet:
+        specifier: ^8.0.0
+        version: 8.1.0
       morgan:
         specifier: ^1.12.1
         version: 1.12.1
@@ -451,6 +466,9 @@ importers:
       express:
         specifier: ^4.21.2
         version: 4.22.1
+      helmet:
+        specifier: ^8.0.0
+        version: 8.1.0
       morgan:
         specifier: ^1.12.1
         version: 1.12.1

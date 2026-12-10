@@ -1,6 +1,7 @@
 import express, { NextFunction, Request, Response } from "express";
 import dotenv from "dotenv";
 import cors from "cors";
+import helmet from "helmet";
 import morgan from "morgan";
 import rateLimit from "express-rate-limit";
 import swaggerUi from "swagger-ui-express";
@@ -24,6 +25,7 @@ const rateLimiter = rateLimit({
   },
 });
 
+app.use(helmet());
 app.use(cors());
 app.use("/api", rateLimiter);
 app.use(morgan(process.env.NODE_ENV === "production" ? "tiny" : "dev", {

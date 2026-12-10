@@ -1,6 +1,7 @@
 import express, { NextFunction, Request, Response } from "express";
 import dotenv from "dotenv";
 import cors from "cors";
+import helmet from "helmet";
 import morgan from "morgan";
 import { addToCart, clearCart, getMyCart } from "./controllers";
 import { waitForRedis } from "./redis";
@@ -11,6 +12,7 @@ dotenv.config();
 const app = express();
 
 // Request logger
+app.use(helmet());
 app.use(cors());
 app.use(morgan("dev"));
 app.use(express.json());
