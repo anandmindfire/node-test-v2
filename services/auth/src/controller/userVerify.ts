@@ -20,7 +20,7 @@ const userVerify = async (
     //Decode token
     const decodedToken = jwt.verify(
       parseBody.data.token,
-      process.env.JWT_SCRECT_KEY
+      process.env.JWT_SECRET_KEY
     );
 
     if (

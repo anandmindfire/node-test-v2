@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import prisma from "@/prisma";
 import { userCreateSchema } from "../schemas";
-import becrypt from "bcryptjs";
+import bcrypt from "bcryptjs";
 import axios from "axios";
 import {
   EMAIL_SERVICE_URL,
@@ -44,7 +44,7 @@ const userRegistration = async (
     }
 
     //hash password
-    const hashPassword = await becrypt.hash(parseBody.data.password, 10);
+    const hashPassword = await bcrypt.hash(parseBody.data.password, 10);
 
     const user = await prisma.user.create({
       data: {

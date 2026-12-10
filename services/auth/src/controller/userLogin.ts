@@ -1,4 +1,4 @@
-import becrypt from "bcryptjs";
+import bcrypt from "bcryptjs";
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 
@@ -14,7 +14,7 @@ type LoginHistory = {
   attempt: LoginAttempt;
 };
 
-const createLoginHistorey = async (info: LoginHistory) => {
+const createLoginHistory = async (info: LoginHistory) => {
   await prisma.history.create({
     data: {
       ipAddress: info.ipAddress,
@@ -59,8 +59,8 @@ const userLogin = async (
     });
 
     if (!user) {
-      res.status(400).json({ error: "Invalid Creadentials" });
-      await createLoginHistorey({
+      res.status(400).json({ error: "Invalid Credentials" });
+      await createLoginHistory({
         ipAddress,
         userAgent,
         userId: "GUEST",
@@ -69,14 +69,14 @@ const userLogin = async (
       return;
     }
 
-    const isPasswordValid = await becrypt.compare(
+    const isPasswordValid = await bcrypt.compare(
       parseBody.data.password,
       user.password
     );
 
     if (!isPasswordValid) {
-      res.status(400).json({ error: "Invalid Creadentials" });
-      await createLoginHistorey({
+      res.status(400).json({ error: "Invalid Credentials" });
+      await createLoginHistory({
         ipAddress,
         userAgent,
         userId: user.id,
@@ -88,7 +88,7 @@ const userLogin = async (
     if (!user.verified) {
       res.status(400).json({ error: "User not verified" });
 
-      await createLoginHistorey({
+      await createLoginHistory({
         ipAddress,
         userAgent,
         userId: user.id,
@@ -100,7 +100,7 @@ const userLogin = async (
     //check user is active
     if (user.status !== "ACTIVE") {
       res.status(400).json({ message: `Your account is ${user.status}` });
-      await createLoginHistorey({
+      await createLoginHistory({
         ipAddress,
         userAgent,
         userId: user.id,
@@ -118,13 +118,13 @@ const userLogin = async (
         email: user.email,
       },
 
-      (process.env.JWT_SCRECT_KEY as string) || "secret",
+      (process.env.JWT_SECRET_KEY as string) || "secret",
       {
         expiresIn: "3600s",
       }
     );
 
-    await createLoginHistorey({
+    await createLoginHistory({
       ipAddress,
       userAgent,
       userId: user.id,

@@ -26,7 +26,7 @@ const verifyEmail = async (req: Request, res: Response, next: NextFunction) => {
     });
 
     if (!user) {
-      res.status(400).json({ message: "Invalid Creadentials" });
+      res.status(400).json({ message: "Invalid Credentials" });
       return;
     }
 

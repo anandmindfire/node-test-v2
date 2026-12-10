@@ -3,13 +3,14 @@ import dotenv from "dotenv";
 import cors from "cors";
 import morgan from "morgan";
 import { addToCart, clearCart, getMyCart } from "./controllers";
-import "@/events/onKeyExpier";
+import { waitForRedis } from "./redis";
+import "@/events/onKeyExpire";
 
 dotenv.config();
 
 const app = express();
 
-// Requiest logger
+// Request logger
 app.use(cors());
 app.use(morgan("dev"));
 app.use(express.json());
@@ -36,9 +37,17 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   res.status(500).json({ error: "Internal Server Error" });
 });
 
-const port = process.env.PORT || 4001;
+const port = process.env.PORT || 4006;
 const SERVICE_NAME = process.env.SERVICE_NAME || "CART SERVICE";
 
-app.listen(port, () => {
-  console.log(`${SERVICE_NAME} listening on port ${port}`);
+async function start() {
+  await waitForRedis();
+  app.listen(port, () => {
+    console.log(`${SERVICE_NAME} listening on port ${port}`);
+  });
+}
+
+void start().catch((error: unknown) => {
+  console.error("Cart service failed to start:", error);
+  process.exitCode = 1;
 });

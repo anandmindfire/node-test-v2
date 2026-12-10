@@ -60,7 +60,7 @@ services:
       USER_SERVICE_URL: http://user:4004
       EMAIL_SERVICE_URL: http://email:4005
       VERIFICATION_CODE_TTL_MS: ${VERIFICATION_CODE_TTL_MS:-86400000}
-      JWT_SCRECT_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY to a strong production secret}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY to a strong production secret}
     depends_on:
       postgres:
         condition: service_healthy
